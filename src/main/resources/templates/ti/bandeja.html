@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Mando TI | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
+
+    <main class="page-container">
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Operación exitosa.
+        </div>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <h1 class="card__title">
+                        Bienvenido, <span th:text="${navNombreUsuario}">Personal TI</span>
+                    </h1>
+                    <p class="card__subtitle">
+                        Sesión verificada en el portal operativo de Soporte TI (Clínica Girón, PAS Nuevo Girón y PAS Malpaso).
+                    </p>
+                </div>
+                <span class="badge badge--active" th:text="${navRolEtiqueta}">Rol TI</span>
+            </div>
+
+            <p class="form-label">Módulos habilitados para su rol:</p>
+
+            <div class="modules-grid">
+                <!-- Módulos operativos comunes (RF-07 y RF-08) -->
+                <article class="module-item">
+                    <h2 class="module-item__title">Bandeja Global de Tickets</h2>
+                    <p class="module-item__desc">Atención, asignación y resolución de incidentes de las tres sedes.</p>
+                </article>
+
+                <article class="module-item">
+                    <h2 class="module-item__title">Inventario de Equipos</h2>
+                    <p class="module-item__desc">Directorio de hardware, hojas de vida y solicitudes de auditoría.</p>
+                </article>
+
+                <article class="module-item">
+                    <h2 class="module-item__title">Reportes Operativos</h2>
+                    <p class="module-item__desc">Exportación de tickets e informes operativos del área de soporte.</p>
+                </article>
+
+                <article class="module-item module-item--positive">
+                    <h2 class="module-item__title">Solicitudes de Recuperación</h2>
+                    <p class="module-item__desc">Aprobación y generación de códigos temporales de restablecimiento (RF-10).</p>
+                    <p class="module-item__action">
+                        <a class="link-recuperar" th:href="@{/admin/recuperaciones}">Abrir gestión de recuperaciones &rarr;</a>
+                    </p>
+                </article>
+
+                <!-- Módulos exclusivos de Administrador de TI (RF-08) -->
+                <article class="module-item module-item--admin" th:if="${navEsAdminTi}">
+                    <h2 class="module-item__title">Administración de Usuarios y Roles</h2>
+                    <p class="module-item__desc">Exclusivo Administrador de TI: alta, edición, cambio de rol e inhabilitación.</p>
+                </article>
+
+                <article class="module-item module-item--admin" th:if="${navEsAdminTi}">
+                    <h2 class="module-item__title">Dashboard Gerencial (KPIs)</h2>
+                    <p class="module-item__desc">Exclusivo Administrador de TI: indicadores SLA y desempeño institucional.</p>
+                </article>
+
+                <article class="module-item module-item--admin" th:if="${navEsAdminTi}">
+                    <h2 class="module-item__title">Configuración y Anulación de Tickets</h2>
+                    <p class="module-item__desc">Exclusivo Administrador de TI: parámetros del sistema y anulación justificada.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

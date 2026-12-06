@@ -15,9 +15,10 @@ CREATE TABLE areas (
     nombre VARCHAR(140) NOT NULL,
     activa BOOLEAN NOT NULL DEFAULT TRUE,
     creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_area_sede UNIQUE (sede_id, nombre),
-    CONSTRAINT fk_areas_sede FOREIGN KEY (sede_id) REFERENCES sedes(id)
-) ENGINE=InnoDB;
+    CONSTRAINT uq_area_sede UNIQUE (sede_id , nombre),
+    CONSTRAINT fk_areas_sede FOREIGN KEY (sede_id)
+        REFERENCES sedes (id)
+)  ENGINE=INNODB;
 
 -- 3. PARAMETROS SLA POR PRIORIDAD (RF-40 a RF-42, RNF-11)
 CREATE TABLE parametros_sla (
@@ -217,3 +218,4 @@ INSERT INTO parametros_sla (prioridad, minutos_respuesta, minutos_resolucion, po
     ('ALTA',    30, 240, 75),
     ('MEDIA',   60, 480, 75),
     ('BAJA',   120, 1440, 75);
+    

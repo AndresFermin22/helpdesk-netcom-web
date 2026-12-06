@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes de Recuperación | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
+
+    <main class="page-container">
+        <!-- Banner de un solo uso con el código temporal generado (RF-10, RF-11) -->
+        <section th:if="${aprobacionExitosa != null}" class="temp-code-banner" role="status">
+            <div class="temp-code-banner__header">
+                <h2 class="temp-code-banner__title">
+                    Código Temporal Generado (<span th:text="${aprobacionExitosa.codigoSolicitud}">REC-001</span>)
+                </h2>
+                <span class="badge badge--active">Vigencia: 30 minutos</span>
+            </div>
+            <p class="temp-code-banner__meta">
+                Colaborador: <strong th:text="${aprobacionExitosa.nombreBeneficiario}">Nombre</strong>
+                (<code th:text="${aprobacionExitosa.usuarioRedBeneficiario}">usuario</code> &bull;
+                <span th:text="${aprobacionExitosa.correoBeneficiario}">correo</span>)
+                &mdash; Vence: <strong th:text="${aprobacionExitosa.expiraEnFormateado}">hora</strong>
+            </p>
+            <div class="temp-code-banner__code-wrap">
+                <span class="temp-code-banner__label">CÓDIGO DE ACTIVACIÓN (UN SOLO USO):</span>
+                <code class="temp-code-banner__code" th:text="${aprobacionExitosa.codigoTemporalPlano}">ABCD1234</code>
+            </div>
+            <p class="temp-code-banner__note">
+                Aviso de seguridad (RF-11): Este código se muestra una única vez y solo su hash BCrypt se almacena en base de datos. Entréguelo al colaborador para que defina su nueva contraseña personal en <strong>/restablecer-clave</strong>.
+            </p>
+        </section>
+
+        <div th:if="${mensajeOperacion != null}" class="alert alert-success" role="status" th:text="${mensajeOperacion}">
+            Operación completada.
+        </div>
+
+        <div th:if="${errorOperacion != null}" class="alert alert-danger" role="alert" th:text="${errorOperacion}">
+            Error al procesar solicitud.
+        </div>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <h1 class="card__title">Solicitudes de Recuperación de Acceso</h1>
+                    <p class="card__subtitle">
+                        Autorización auditada de códigos temporales de un solo uso con vigencia de 30 minutos (RF-10 y RF-11).
+                    </p>
+                </div>
+                <span class="badge badge--indigo">
+                    <span th:text="${totalPendientes}">0</span> pendientes
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="netcom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha / Hora</th>
+                            <th>Usuario Red</th>
+                            <th>Cédula</th>
+                            <th>Área Clínica</th>
+                            <th>Estado</th>
+                            <th>Autorizó / Vigencia</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(solicitudes)}">
+                            <td colspan="8" class="table-empty">
+                                No hay solicitudes de recuperación registradas hasta el momento.
+                            </td>
+                        </tr>
+                        <tr th:each="sol : ${solicitudes}">
+                            <td class="cell-code" th:text="${sol.codigoSolicitud}">REC-001</td>
+                            <td th:text="${#temporals.format(sol.creadoEn, 'dd/MM/yyyy hh:mm a')}">05/12/2026 10:00 AM</td>
+                            <td>
+                                <strong th:text="${sol.usuarioRedReportado}">f.lopez</strong>
+                                <div class="cell-sub" th:if="${sol.usuario != null}" th:text="${sol.usuario.nombresApellidos}">Nombre</div>
+                            </td>
+                            <td th:text="${sol.cedulaReportada}">1098765432</td>
+                            <td th:text="${sol.areaReportada}">Urgencias - Triage</td>
+                            <td>
+                                <span
+                                    class="status-pill"
+                                    th:classappend="${sol.estado.name() == 'PENDIENTE'} ? ' status-pill--pendiente' :
+                                                    (${sol.estado.name() == 'ATENDIDA'} ? ' status-pill--atendida' :
+                                                    (${sol.estado.name() == 'RECHAZADA'} ? ' status-pill--rechazada' :
+                                                    (${sol.estado.name() == 'USADA'} ? ' status-pill--usada' : ' status-pill--expirada')))"
+                                    th:text="${sol.estado.name()}">
+                                    PENDIENTE
+                                </span>
+                            </td>
+                            <td>
+                                <div th:if="${sol.autorizadoPor != null}">
+                                    <span th:text="${sol.autorizadoPor.nombresApellidos}">Técnico TI</span>
+                                    <div class="cell-sub" th:if="${sol.expiraEn != null}">
+                                        Vence: <span th:text="${#temporals.format(sol.expiraEn, 'dd/MM/yyyy hh:mm a')}">hora</span>
+                                    </div>
+                                    <div class="cell-sub" th:if="${sol.expiraEn == null and sol.procesadoEn != null}">
+                                        <span th:text="${#temporals.format(sol.procesadoEn, 'dd/MM/yyyy hh:mm a')}">hora</span>
+                                    </div>
+                                </div>
+                                <span class="cell-sub" th:if="${sol.autorizadoPor == null}">Sin procesar</span>
+                            </td>
+                            <td>
+                                <div class="table-actions" th:if="${sol.estado.name() == 'PENDIENTE'}">
+                                    <form th:action="@{/admin/recuperaciones/{id}/aprobar(id=${sol.id})}" method="post">
+                                        <button type="submit" class="btn-approve">
+                                            &#10004; Aprobar y Generar Código (30 min)
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/admin/recuperaciones/{id}/rechazar(id=${sol.id})}" method="post">
+                                        <button type="submit" class="btn-reject">
+                                            &#10005; Rechazar Solicitud
+                                        </button>
+                                    </form>
+                                </div>
+                                <span class="cell-sub" th:if="${sol.estado.name() != 'PENDIENTE'}">Cerrada</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Tickets | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Portal de Solicitudes TI')}"></header>
+
+    <main class="page-container">
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Operación exitosa.
+        </div>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <h1 class="card__title">
+                        Bienvenido, <span th:text="${navNombreUsuario}">Colaborador</span>
+                    </h1>
+                    <p class="card__subtitle">
+                        Portal de reporte y seguimiento personal de incidentes tecnológicos.
+                    </p>
+                </div>
+                <span class="badge badge--active" th:text="${navRolEtiqueta}">Usuario Solicitante</span>
+            </div>
+
+            <p class="form-label">Opciones disponibles para su perfil (RF-06):</p>
+
+            <div class="modules-grid">
+                <article class="module-item module-item--positive">
+                    <h2 class="module-item__title">Registro de Incidencias</h2>
+                    <p class="module-item__desc">Crear nuevas solicitudes de soporte con evidencias adjuntas.</p>
+                </article>
+
+                <article class="module-item module-item--positive">
+                    <h2 class="module-item__title">Bandeja Personal de Tickets</h2>
+                    <p class="module-item__desc">Consultar el estado, notas públicas y seguimiento de sus propios casos.</p>
+                </article>
+
+                <article class="module-item module-item--positive">
+                    <h2 class="module-item__title">Perfil Institucional</h2>
+                    <p class="module-item__desc">Visualizar sus datos laborales e indicadores personales de tickets.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

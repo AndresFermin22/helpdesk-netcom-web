@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <header class="netcom-navbar" th:fragment="navbar(tituloBarra)">
+        <div class="netcom-navbar__inner">
+            <div class="netcom-navbar__brand">
+                <a class="netcom-navbar__logo-box" th:href="${navAutenticado} ? @{${navRutaInicio}} : @{/login}">
+                    <img class="netcom-navbar__logo" th:src="@{/img/logo-netcom.png}" alt="Logo NETCOM">
+                </a>
+                <div>
+                    <p class="netcom-navbar__title" th:text="${tituloBarra}">Portal de Soporte TI</p>
+                    <p class="netcom-navbar__subtitle">NETCOM Help Desk &amp; Inventario &bull; Clínica Girón</p>
+                </div>
+            </div>
+
+            <nav class="netcom-navbar__links" aria-label="Navegación principal" th:if="${navAutenticado and navEsPersonalTi}">
+                <a class="netcom-nav-link" th:href="@{/ti/bandeja}">Bandeja TI</a>
+                <a class="netcom-nav-link" th:href="@{/admin/recuperaciones}">Recuperaciones</a>
+            </nav>
+
+            <div class="netcom-navbar__user" th:if="${navAutenticado}">
+                <div class="netcom-navbar__identity">
+                    <span class="netcom-navbar__name" th:text="${navNombreUsuario}">Usuario</span>
+                    <span class="netcom-navbar__role" th:text="${navRolEtiqueta}">Rol</span>
+                </div>
+
+                <form class="netcom-logout-form" th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </header>
+</body>
+</html>

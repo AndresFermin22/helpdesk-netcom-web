@@ -1,0 +1,988 @@
+/* ==========================================================================
+   NETCOM Help Desk & Inventario (Clínica Girón)
+   Hoja de estilos corporativa (RNF-23, RNF-26, RNF-46)
+   ========================================================================== */
+
+:root {
+    --netcom-bg: #F4F9FB;
+    --netcom-indigo: #2B3990;
+    --netcom-indigo-dark: #1F2B70;
+    --netcom-cyan: #0095D9;
+    --netcom-cyan-hover: #007EB8;
+    --netcom-green: #8BC53F;
+    --netcom-green-dark: #5A8720;
+    --netcom-surface: #FFFFFF;
+    --netcom-border: #DCE6EE;
+    --netcom-text: #1F2937;
+    --netcom-muted: #5B6777;
+    --netcom-danger: #C62828;
+    --netcom-danger-bg: #FDECEC;
+    --netcom-danger-border: #F5B7B1;
+    --netcom-warn: #9A6700;
+    --netcom-warn-bg: #FFF8E1;
+    --netcom-warn-border: #F3D17A;
+    --netcom-info-bg: #E8F5FC;
+    --netcom-info-border: #A9D8F0;
+    --netcom-success-bg: #F1F8E6;
+    --netcom-success-border: #C5E19C;
+    --netcom-radius: 10px;
+    --netcom-shadow: 0 10px 28px rgba(43, 57, 144, 0.10);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--netcom-bg);
+    color: var(--netcom-text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--netcom-indigo);
+    text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   Barra Superior Corporativa (fragments/navbar.html)
+   ========================================================================== */
+.netcom-navbar {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    padding: 0.75rem 1.5rem;
+    box-shadow: 0 2px 10px rgba(31, 43, 112, 0.18);
+}
+
+.netcom-navbar__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+
+.netcom-navbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.netcom-navbar__logo-box {
+    background-color: #FFFFFF;
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.netcom-navbar__logo {
+    height: 32px;
+    width: auto;
+    display: block;
+}
+
+.netcom-navbar__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.01em;
+}
+
+.netcom-navbar__subtitle {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #D2E1F5;
+}
+
+.netcom-navbar__user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.netcom-navbar__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.25;
+}
+
+.netcom-navbar__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.netcom-navbar__role {
+    display: inline-block;
+    margin-top: 0.15rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #EAF4FF;
+}
+
+.netcom-logout-form {
+    margin: 0;
+}
+
+.btn-logout {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 0.48rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-logout:hover,
+.btn-logout:focus-visible {
+    background-color: rgba(255, 255, 255, 0.26);
+    border-color: #FFFFFF;
+    outline: none;
+}
+
+/* ==========================================================================
+   Pantalla de Inicio de Sesión (login.html)
+   ========================================================================== */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 860px;
+    background-color: var(--netcom-surface);
+    border: 1px solid var(--netcom-border);
+    border-radius: var(--netcom-radius);
+    box-shadow: var(--netcom-shadow);
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.05fr);
+    overflow: hidden;
+}
+
+.login-card__brand {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.15rem;
+}
+
+.login-card__logo-wrap {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    max-width: 100%;
+}
+
+.login-card__logo {
+    max-width: 220px;
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.login-card__brand-title {
+    margin: 0.25rem 0 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+}
+
+.login-card__brand-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #D2E1F5;
+    line-height: 1.55;
+}
+
+.login-card__clinic-tag {
+    margin-top: 0.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.82rem;
+    color: #BFD6F2;
+}
+
+.login-card__form-panel {
+    padding: 2.25rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-card__heading {
+    margin: 0 0 0.35rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+    text-align: center;
+}
+
+.login-card__subheading {
+    margin: 0 0 1.4rem;
+    font-size: 0.88rem;
+    color: var(--netcom-muted);
+    text-align: center;
+}
+
+/* ==========================================================================
+   Formularios, Controles y Botones
+   ========================================================================== */
+.form-group {
+    margin-bottom: 1.05rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.38rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--netcom-text);
+    background-color: #FFFFFF;
+    border: 1px solid #C9D5E0;
+    border-radius: 6px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--netcom-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 149, 217, 0.18);
+}
+
+.password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-field .form-control {
+    padding-right: 5.5rem;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 0.45rem;
+    background: transparent;
+    border: none;
+    color: var(--netcom-indigo);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.55rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.password-toggle-btn:hover,
+.password-toggle-btn:focus-visible {
+    background-color: #EEF3FA;
+    outline: none;
+}
+
+.form-options-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0.3rem 0 1.25rem;
+    font-size: 0.85rem;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--netcom-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--netcom-cyan);
+    cursor: pointer;
+}
+
+.link-recuperar {
+    font-weight: 600;
+    color: var(--netcom-indigo);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.72rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(0, 149, 217, 0.35);
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    background-color: var(--netcom-cyan);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background-color: var(--netcom-cyan-hover);
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+.btn-secondary:hover {
+    background-color: var(--netcom-indigo-dark);
+    text-decoration: none;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* ==========================================================================
+   Alertas
+   ========================================================================== */
+.alert {
+    padding: 0.78rem 0.95rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 0.88rem;
+    margin-bottom: 1.1rem;
+    line-height: 1.45;
+}
+
+.alert-danger {
+    background-color: var(--netcom-danger-bg);
+    border-color: var(--netcom-danger-border);
+    color: var(--netcom-danger);
+}
+
+.alert-warning {
+    background-color: var(--netcom-warn-bg);
+    border-color: var(--netcom-warn-border);
+    color: var(--netcom-warn);
+}
+
+.alert-info {
+    background-color: var(--netcom-info-bg);
+    border-color: var(--netcom-info-border);
+    color: var(--netcom-indigo);
+}
+
+.alert-success {
+    background-color: var(--netcom-success-bg);
+    border-color: var(--netcom-success-border);
+    color: var(--netcom-green-dark);
+}
+
+/* ==========================================================================
+   Contenedor Principal, Tarjetas y Listados de Módulos (Vistas Puente / 403)
+   ========================================================================== */
+.page-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 2.5rem;
+}
+
+.page-container--narrow {
+    max-width: 620px;
+}
+
+.card {
+    background-color: var(--netcom-surface);
+    border: 1px solid var(--netcom-border);
+    border-radius: var(--netcom-radius);
+    box-shadow: 0 4px 16px rgba(43, 57, 144, 0.06);
+    padding: 1.75rem;
+}
+
+.card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--netcom-border);
+}
+
+.card__title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.card__subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: var(--netcom-muted);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.badge--active {
+    background-color: var(--netcom-success-bg);
+    color: var(--netcom-green-dark);
+    border: 1px solid var(--netcom-green);
+}
+
+.badge--indigo {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.badge--danger {
+    background-color: var(--netcom-danger-bg);
+    color: var(--netcom-danger);
+    border: 1px solid var(--netcom-danger-border);
+}
+
+.modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.module-item {
+    background-color: var(--netcom-bg);
+    border: 1px solid var(--netcom-border);
+    border-left: 4px solid var(--netcom-cyan);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+}
+
+.module-item--admin {
+    border-left-color: var(--netcom-indigo);
+}
+
+.module-item--positive {
+    border-left-color: var(--netcom-green);
+}
+
+.module-item__title {
+    margin: 0 0 0.3rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.module-item__desc {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--netcom-muted);
+}
+
+.policy-list {
+    margin: 0.5rem 0 1.25rem;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+    color: var(--netcom-muted);
+}
+
+.policy-list li {
+    margin-bottom: 0.25rem;
+}
+
+.error-code {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--netcom-indigo);
+    line-height: 1;
+    margin: 0 0 0.5rem;
+}
+
+.actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* ==========================================================================
+   Responsividad y compatibilidad con Zoom 125% - 150% (RNF-26, RNF-46)
+   ========================================================================== */
+@media (max-width: 780px) {
+    .login-card {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .login-card__brand {
+        padding: 1.75rem 1.5rem;
+    }
+
+    .login-card__form-panel {
+        padding: 1.75rem 1.5rem;
+    }
+
+    .netcom-navbar__identity {
+        align-items: flex-start;
+    }
+}
+
+
+/* ==========================================================================
+   Navegación TI en Barra Superior y Enlaces Secundarios
+   ========================================================================== */
+.netcom-navbar__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.netcom-nav-link {
+    color: #EAF4FF;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.42rem 0.85rem;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.netcom-nav-link:hover,
+.netcom-nav-link:focus-visible {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    text-decoration: none;
+    outline: none;
+}
+
+.module-item__action {
+    margin: 0.65rem 0 0;
+    font-size: 0.86rem;
+}
+
+.login-secondary-link {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--netcom-border);
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--netcom-muted);
+}
+
+/* ==========================================================================
+   Pantallas Centradas de Recuperación (RF-09, RF-11)
+   ========================================================================== */
+.auth-center-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 470px;
+    background-color: var(--netcom-surface);
+    border: 1px solid var(--netcom-border);
+    border-radius: var(--netcom-radius);
+    box-shadow: var(--netcom-shadow);
+    overflow: hidden;
+}
+
+.auth-card--compact {
+    max-width: 440px;
+}
+
+.auth-card--wide {
+    max-width: 520px;
+}
+
+.auth-card__top-bar {
+    height: 8px;
+    width: 100%;
+}
+
+.auth-card__top-bar--indigo {
+    background-color: var(--netcom-indigo);
+}
+
+.auth-card__top-bar--green {
+    background-color: var(--netcom-green);
+}
+
+.auth-card__body {
+    padding: 1.9rem 2rem 2rem;
+}
+
+.auth-card__body--centered {
+    text-align: center;
+}
+
+.auth-card__icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 0.9rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.auth-card__icon--indigo {
+    background-color: #DCE4FF;
+    color: var(--netcom-indigo);
+    border: 1px solid #BCCBFF;
+}
+
+.auth-card__icon--green {
+    background-color: #DCFCE7;
+    color: #16A34A;
+    border: 1px solid #BBF7D0;
+}
+
+.auth-card__title {
+    margin: 0 0 0.45rem;
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+    text-align: center;
+}
+
+.auth-card__subtitle {
+    margin: 0 0 1.35rem;
+    font-size: 0.88rem;
+    color: var(--netcom-muted);
+    text-align: center;
+    line-height: 1.5;
+}
+
+.auth-card__footer {
+    margin-top: 1.25rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--netcom-border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    font-size: 0.85rem;
+}
+
+.auth-card__divider {
+    color: #B4C0CC;
+}
+
+.link-muted {
+    color: var(--netcom-muted);
+    font-weight: 600;
+}
+
+.confirmation-box {
+    background-color: #F8FAFC;
+    border: 1px solid #E5ECF3;
+    border-radius: 8px;
+    padding: 1.1rem 1.15rem;
+    margin: 1rem 0 1.35rem;
+    font-size: 0.9rem;
+    color: var(--netcom-muted);
+    line-height: 1.55;
+}
+
+.confirmation-box p {
+    margin: 0 0 0.7rem;
+}
+
+.confirmation-box p:last-child {
+    margin-bottom: 0;
+}
+
+.confirmation-box__strong {
+    color: #334155;
+    font-weight: 600;
+}
+
+.actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.form-control--mono {
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Tabla Corporativa de Recuperaciones y Botones (RF-10, RF-11)
+   ========================================================================== */
+.temp-code-banner {
+    background-color: var(--netcom-success-bg);
+    border: 1px solid var(--netcom-green);
+    border-left: 5px solid var(--netcom-green);
+    border-radius: var(--netcom-radius);
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.temp-code-banner__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.temp-code-banner__title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.temp-code-banner__meta {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--netcom-text);
+}
+
+.temp-code-banner__code-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px dashed var(--netcom-green);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.temp-code-banner__label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+}
+
+.temp-code-banner__code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--netcom-indigo);
+}
+
+.temp-code-banner__note {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--netcom-muted);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+}
+
+.netcom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    background-color: #FFFFFF;
+}
+
+.netcom-table thead th {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.netcom-table tbody td {
+    padding: 0.78rem 0.85rem;
+    border-top: 1px solid #ECF1F6;
+    vertical-align: middle;
+    color: var(--netcom-text);
+}
+
+.netcom-table tbody tr:hover {
+    background-color: #F7FBFE;
+}
+
+.cell-code {
+    font-weight: 700;
+    color: var(--netcom-indigo);
+    white-space: nowrap;
+}
+
+.cell-sub {
+    font-size: 0.78rem;
+    color: var(--netcom-muted);
+    margin-top: 0.12rem;
+}
+
+.table-empty {
+    text-align: center;
+    padding: 2rem 1rem !important;
+    color: var(--netcom-muted) !important;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pill--pendiente {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.status-pill--atendida {
+    background-color: #DCFCE7;
+    color: #16A34A;
+}
+
+.status-pill--rechazada {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.status-pill--usada {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.status-pill--expirada {
+    background-color: #EDF2F7;
+    color: #4A5568;
+}
+
+.table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.table-actions form {
+    margin: 0;
+}
+
+.btn-approve {
+    background-color: var(--netcom-green);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.btn-approve:hover,
+.btn-approve:focus-visible {
+    background-color: #76AD2E;
+    outline: none;
+}
+
+.btn-reject {
+    background-color: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 0.43rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.btn-reject:hover,
+.btn-reject:focus-visible {
+    background-color: #FECACA;
+    outline: none;
+}
