@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${modoEdicion} ? 'Editar Colaborador | NETCOM Soporte TI' : 'Nuevo Colaborador | NETCOM Soporte TI'">
+        Gestión de Accesos | NETCOM Soporte TI
+    </title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
+
+    <main class="page-container">
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <h1 class="card__title"
+                        th:text="${modoEdicion} ? ('Editando Colaborador: ' + ${usuarioEditandoNombre}) : 'Registro de Nuevo Colaborador'">
+                        Gestión de Accesos
+                    </h1>
+                    <p class="card__subtitle"
+                       th:text="${modoEdicion} ? 'Actualización de datos laborales conservando el historial de tickets y auditoría de rol (RF-14 a RF-16).' : 'Registro completo de colaborador con clave temporal cifrada y cambio obligatorio en el primer ingreso (RF-05, RF-13, RF-14).'">
+                        Registro y actualización de colaboradores
+                    </p>
+                </div>
+                <span class="badge badge--indigo">Solo Administrador de TI</span>
+            </div>
+
+            <form th:action="${modoEdicion} ? @{/admin/usuarios/{id}/editar(id=${usuarioId})} : @{/admin/usuarios/nuevo}"
+                  th:object="${usuarioForm}"
+                  method="post"
+                  autocomplete="off"
+                  novalidate>
+
+                <div class="form-grid-2col">
+                    <!-- FILA 1: Nombres y Apellidos | Número de Cédula -->
+                    <div class="form-group">
+                        <label class="form-label" for="nombresApellidos">Nombres y Apellidos *</label>
+                        <input
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('nombresApellidos')} ? ' form-control--error' : ''"
+                            type="text"
+                            id="nombresApellidos"
+                            th:field="*{nombresApellidos}"
+                            placeholder="Ej. Fermín López"
+                            required>
+                        <span class="field-error" th:if="${#fields.hasErrors('nombresApellidos')}" th:errors="*{nombresApellidos}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cedula">Número de Cédula *</label>
+                        <input
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('cedula')} ? ' form-control--error' : ''"
+                            type="text"
+                            id="cedula"
+                            th:field="*{cedula}"
+                            placeholder="Ej. 1098765432"
+                            required>
+                        <span class="field-error" th:if="${#fields.hasErrors('cedula')}" th:errors="*{cedula}"></span>
+                    </div>
+
+                    <!-- FILA 2: Usuario de Red | Correo Institucional -->
+                    <div class="form-group">
+                        <label class="form-label" for="usuarioRed">Nombre de Usuario (Red) *</label>
+                        <input
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('usuarioRed')} ? ' form-control--error' : ''"
+                            type="text"
+                            id="usuarioRed"
+                            th:field="*{usuarioRed}"
+                            placeholder="Ej. f.lopez"
+                            required>
+                        <span class="field-error" th:if="${#fields.hasErrors('usuarioRed')}" th:errors="*{usuarioRed}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="correoInstitucional">Correo Institucional *</label>
+                        <input
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('correoInstitucional')} ? ' form-control--error' : ''"
+                            type="email"
+                            id="correoInstitucional"
+                            th:field="*{correoInstitucional}"
+                            placeholder="Ej. f.lopez@clinicagiron.gov.co"
+                            required>
+                        <span class="field-error" th:if="${#fields.hasErrors('correoInstitucional')}" th:errors="*{correoInstitucional}"></span>
+                    </div>
+
+                    <!-- FILA 3: Sede Institucional | Área / Departamento (dependiente) -->
+                    <div class="form-group">
+                        <label class="form-label" for="sedeId">Sede Institucional *</label>
+                        <select
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('sedeId')} ? ' form-control--error' : ''"
+                            id="sedeId"
+                            th:field="*{sedeId}"
+                            required>
+                            <option value="">Seleccione una sede...</option>
+                            <option th:each="sede : ${sedes}" th:value="${sede.id}" th:text="${sede.nombre}">Sede</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('sedeId')}" th:errors="*{sedeId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="areaId">Área / Departamento *</label>
+                        <select
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('areaId')} ? ' form-control--error' : ''"
+                            id="areaId"
+                            th:field="*{areaId}"
+                            required>
+                            <option value="">Seleccione un área...</option>
+                            <option
+                                th:each="area : ${areas}"
+                                th:value="${area.id}"
+                                th:text="${area.nombre}"
+                                th:attr="data-sede-id=${area.sede.id}">
+                                Área
+                            </option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('areaId')}" th:errors="*{areaId}"></span>
+                    </div>
+
+                    <!-- FILA 4: Cargo Institucional | Jefe Inmediato (Opcional) -->
+                    <div class="form-group">
+                        <label class="form-label" for="cargo">Cargo Institucional *</label>
+                        <input
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('cargo')} ? ' form-control--error' : ''"
+                            type="text"
+                            id="cargo"
+                            th:field="*{cargo}"
+                            placeholder="Ej. Médico General, Auxiliar de Enfermería"
+                            required>
+                        <span class="field-error" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="jefeInmediato">Jefe Inmediato (Opcional)</label>
+                        <input
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('jefeInmediato')} ? ' form-control--error' : ''"
+                            type="text"
+                            id="jefeInmediato"
+                            th:field="*{jefeInmediato}"
+                            placeholder="Ej. Coordinador de Urgencias">
+                        <span class="field-error" th:if="${#fields.hasErrors('jefeInmediato')}" th:errors="*{jefeInmediato}"></span>
+                    </div>
+
+                    <!-- FILA 5: Rol de Sistema | Contraseña Temporal (solo creación) -->
+                    <div class="form-group">
+                        <label class="form-label" for="rol">Rol de Sistema *</label>
+                        <select
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('rol')} ? ' form-control--error' : ''"
+                            id="rol"
+                            th:field="*{rol}"
+                            required>
+                            <option value="">Seleccione un rol...</option>
+                            <option
+                                th:each="r : ${roles}"
+                                th:value="${r.name()}"
+                                th:text="${r.name() == 'ADMINISTRADOR_TI'} ? 'Administrador de TI' : (${r.name() == 'INGENIERO_SOPORTE'} ? 'Ingeniero de Soporte' : 'Usuario Solicitante')">
+                                Rol
+                            </option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></span>
+                        <span class="form-hint" th:if="${modoEdicion}">
+                            Cualquier cambio de rol quedará registrado en la bitácora de auditoría (RF-16).
+                        </span>
+                    </div>
+
+                    <div class="form-group" th:if="${!modoEdicion}">
+                        <label class="form-label" for="claveTemporal">Contraseña Temporal Inicial *</label>
+                        <div class="password-field">
+                            <input
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('claveTemporal')} ? ' form-control--error' : ''"
+                                type="password"
+                                id="claveTemporal"
+                                th:field="*{claveTemporal}"
+                                placeholder="Mín. 8 chars, mayús., minús., número y símbolo"
+                                required>
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                id="btnToggleClaveTemp">
+                                Mostrar
+                            </button>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('claveTemporal')}" th:errors="*{claveTemporal}"></span>
+                        <span class="form-hint">
+                            Se cifrará con BCrypt y el usuario deberá cambiarla obligatoriamente al ingresar (RF-05).
+                        </span>
+                    </div>
+
+                    <div class="form-group" th:if="${modoEdicion}">
+                        <label class="form-label">Seguridad de Contraseña</label>
+                        <div class="info-inline-box">
+                            La contraseña actual del colaborador se conserva intacta. Los tickets históricos mantendrán la sede y área con las que fueron registrados (RF-15).
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-footer-actions">
+                    <a class="btn-outline" th:href="@{/admin/usuarios}">Cancelar</a>
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${modoEdicion} ? 'Guardar Cambios' : 'Crear Usuario'">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- Script nativo mínimo para filtro dependiente Sede -> Área y alternancia de clave temporal -->
+    <script>
+        (function () {
+            var selectSede = document.getElementById("sedeId");
+            var selectArea = document.getElementById("areaId");
+
+            if (selectSede && selectArea) {
+                var todasLasOpciones = Array.prototype.slice.call(selectArea.options).map(function (opt) {
+                    return {
+                        value: opt.value,
+                        text: opt.text,
+                        sedeId: opt.getAttribute("data-sede-id")
+                    };
+                });
+
+                function filtrarAreas(preservarSeleccion) {
+                    var sedeElegida = selectSede.value;
+                    var areaActual = preservarSeleccion ? selectArea.value : "";
+
+                    selectArea.innerHTML = "";
+                    var placeholder = document.createElement("option");
+                    placeholder.value = "";
+                    placeholder.text = sedeElegida ? "Seleccione un área..." : "Primero seleccione una sede...";
+                    selectArea.appendChild(placeholder);
+
+                    var encontroActual = false;
+                    todasLasOpciones.forEach(function (item) {
+                        if (!item.value) return;
+                        if (sedeElegida && item.sedeId === sedeElegida) {
+                            var opt = document.createElement("option");
+                            opt.value = item.value;
+                            opt.text = item.text;
+                            opt.setAttribute("data-sede-id", item.sedeId);
+                            if (item.value === areaActual) {
+                                opt.selected = true;
+                                encontroActual = true;
+                            }
+                            selectArea.appendChild(opt);
+                        }
+                    });
+
+                    if (!encontroActual) {
+                        selectArea.value = "";
+                    }
+                }
+
+                selectSede.addEventListener("change", function () {
+                    filtrarAreas(false);
+                });
+
+                filtrarAreas(true);
+            }
+
+            var btnToggle = document.getElementById("btnToggleClaveTemp");
+            var inputClave = document.getElementById("claveTemporal");
+            if (btnToggle && inputClave) {
+                btnToggle.addEventListener("click", function () {
+                    var mostrar = inputClave.type === "password";
+                    inputClave.type = mostrar ? "text" : "password";
+                    btnToggle.textContent = mostrar ? "Ocultar" : "Mostrar";
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

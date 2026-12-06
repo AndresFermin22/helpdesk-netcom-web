@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil Institucional | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Perfil')}"></header>
+
+    <main class="page-container">
+        <div class="profile-layout">
+            <!-- Tarjeta izquierda: Ficha institucional de solo lectura (RF-18) -->
+            <section class="card" aria-label="Datos laborales del colaborador">
+                <div class="profile-card__header">
+                    <div class="profile-avatar" aria-hidden="true"
+                         th:text="${#strings.substring(perfil.nombresApellidos, 0, 1).toUpperCase()}">
+                        U
+                    </div>
+                    <h1 class="profile-card__name" th:text="${perfil.nombresApellidos}">Nombre Completo</h1>
+                    <p class="profile-card__cargo" th:text="${perfil.cargo}">Cargo Institucional</p>
+                    <span class="badge badge--indigo" th:text="${perfil.rolEtiqueta}">Rol</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Cédula de Ciudadanía</span>
+                    <span class="profile-field__value" th:text="${perfil.cedula}">1098765432</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Usuario de Red</span>
+                    <span class="profile-field__value" th:text="${perfil.usuarioRed}">f.lopez</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Correo Institucional</span>
+                    <span class="profile-field__value" th:text="${perfil.correoInstitucional}">correo@clinicagiron.gov.co</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Sede Institucional</span>
+                    <span class="profile-field__value" th:text="${perfil.sedeNombre}">Clínica Girón</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Área / Servicio</span>
+                    <span class="profile-field__value" th:text="${perfil.areaNombre}">Urgencias - Triage</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Jefe Inmediato</span>
+                    <span class="profile-field__value"
+                          th:text="${perfil.jefeInmediato != null and !#strings.isEmpty(perfil.jefeInmediato)} ? ${perfil.jefeInmediato} : 'No registrado'">
+                        Jefe Inmediato
+                    </span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Estado de Cuenta</span>
+                    <span class="status-pill status-pill--atendida"
+                          th:text="${perfil.estado.name() == 'ACTIVO'} ? 'Activo' : 'Inactivo'">
+                        Activo
+                    </span>
+                </div>
+            </section>
+
+            <!-- Columna derecha: Indicadores reales de tickets (RF-18) y acciones de cuenta -->
+            <div class="profile-stack">
+                <section class="card" aria-label="Resumen de mis solicitudes">
+                    <div class="card__header">
+                        <div>
+                            <h2 class="card__title">Resumen de mis Solicitudes</h2>
+                            <p class="card__subtitle">
+                                Totalizadores reales de sus propios tickets reportados, excluyendo anulados (RF-18).
+                            </p>
+                        </div>
+                        <span class="badge badge--indigo">
+                            Total: <span th:text="${perfil.propiosTotal}">0</span>
+                        </span>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-box kpi-box--blue">
+                            <span class="kpi-box__number" th:text="${perfil.propiosAbiertos}">0</span>
+                            <span class="kpi-box__label">Abiertos</span>
+                        </div>
+
+                        <div class="kpi-box kpi-box--amber">
+                            <span class="kpi-box__number" th:text="${perfil.propiosEnProceso}">0</span>
+                            <span class="kpi-box__label">En Proceso</span>
+                        </div>
+
+                        <div class="kpi-box kpi-box--green">
+                            <span class="kpi-box__number" th:text="${perfil.propiosResueltos}">0</span>
+                            <span class="kpi-box__label">Resueltos</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Indicadores adicionales como técnico asignado (solo para personal TI) -->
+                <section class="card" th:if="${perfil.esPersonalTi}" aria-label="Resumen de casos asignados como técnico">
+                    <div class="card__header">
+                        <div>
+                            <h2 class="card__title">Casos Asignados como Soporte TI</h2>
+                            <p class="card__subtitle">
+                                Carga operativa real de tickets asignados a su usuario técnico (excluyendo anulados).
+                            </p>
+                        </div>
+                        <span class="badge badge--active">Gestión TI</span>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-box kpi-box--indigo">
+                            <span class="kpi-box__number" th:text="${perfil.asignadosTotal}">0</span>
+                            <span class="kpi-box__label">Total Asignados</span>
+                        </div>
+
+                        <div class="kpi-box kpi-box--amber">
+                            <span class="kpi-box__number" th:text="${perfil.asignadosEnProceso}">0</span>
+                            <span class="kpi-box__label">En Proceso / Activos</span>
+                        </div>
+
+                        <div class="kpi-box kpi-box--green">
+                            <span class="kpi-box__number" th:text="${perfil.asignadosResueltos}">0</span>
+                            <span class="kpi-box__label">Resueltos</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" aria-label="Seguridad y navegación">
+                    <div class="card__header">
+                        <div>
+                            <h2 class="card__title">Seguridad y Acceso</h2>
+                            <p class="card__subtitle">
+                                Puede actualizar su contraseña personal en cualquier momento cumpliendo la política institucional (RF-05).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="actions-row" style="margin-top: 0;">
+                        <a class="btn btn-primary" th:href="@{/cambiar-clave}">
+                            Cambiar mi contraseña
+                        </a>
+                        <a class="btn-outline" th:href="@{${navRutaInicio}}">
+                            &larr; Volver a mi Bandeja
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

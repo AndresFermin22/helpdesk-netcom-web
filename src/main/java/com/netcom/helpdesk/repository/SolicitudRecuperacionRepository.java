@@ -13,6 +13,8 @@ public interface SolicitudRecuperacionRepository extends JpaRepository<Solicitud
 
     boolean existsByUsuarioIdAndEstado(Long usuarioId, EstadoSolicitudRecuperacion estado);
 
+    long countByEstado(EstadoSolicitudRecuperacion estado);
+
     boolean existsByCodigoSolicitud(String codigoSolicitud);
 
     @EntityGraph(attributePaths = {"usuario", "autorizadoPor"})

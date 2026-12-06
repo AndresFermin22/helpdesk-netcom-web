@@ -16,6 +16,7 @@
             <nav class="netcom-navbar__links" aria-label="Navegación principal" th:if="${navAutenticado and navEsPersonalTi}">
                 <a class="netcom-nav-link" th:href="@{/ti/bandeja}">Bandeja TI</a>
                 <a class="netcom-nav-link" th:href="@{/admin/recuperaciones}">Recuperaciones</a>
+                <a class="netcom-nav-link" th:if="${navEsAdminTi}" th:href="@{/admin/usuarios}">Administración de Usuarios</a>
             </nav>
 
             <div class="netcom-navbar__user" th:if="${navAutenticado}">
@@ -23,6 +24,8 @@
                     <span class="netcom-navbar__name" th:text="${navNombreUsuario}">Usuario</span>
                     <span class="netcom-navbar__role" th:text="${navRolEtiqueta}">Rol</span>
                 </div>
+
+                <a class="btn-nav-profile" th:href="@{/perfil}">Mi Perfil</a>
 
                 <form class="netcom-logout-form" th:action="@{/logout}" method="post">
                     <button type="submit" class="btn-logout">Cerrar Sesión</button>

@@ -10,6 +10,16 @@
     <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
 
     <main class="page-container">
+        <!-- Pestañas internas de Administración (RF-10, RF-12) -->
+        <nav class="admin-tabs" aria-label="Secciones de gestión de accesos">
+            <a class="admin-tab" th:if="${navEsAdminTi}" th:href="@{/admin/usuarios}">
+                Directorio de Colaboradores
+            </a>
+            <a class="admin-tab admin-tab--active" th:href="@{/admin/recuperaciones}">
+                Solicitudes de Recuperación (<span th:text="${totalPendientes}">0</span>)
+            </a>
+        </nav>
+
         <!-- Banner de un solo uso con el código temporal generado (RF-10, RF-11) -->
         <section th:if="${aprobacionExitosa != null}" class="temp-code-banner" role="status">
             <div class="temp-code-banner__header">

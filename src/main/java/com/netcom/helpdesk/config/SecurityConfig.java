@@ -52,7 +52,8 @@ public class SecurityConfig {
                 // RF-08: Demás módulos administrativos exclusivos de Administrador de TI
                 .requestMatchers("/admin/**").hasRole("ADMINISTRADOR_TI")
                 .requestMatchers("/ti/**").hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
-                .requestMatchers("/mis-tickets/**", "/cambiar-clave", "/acceso-denegado", "/").authenticated()
+                .requestMatchers("/mis-tickets/**", "/perfil", "/perfil/**", "/cambiar-clave", "/acceso-denegado", "/")
+                    .authenticated()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

@@ -57,7 +57,10 @@
                 <!-- Módulos exclusivos de Administrador de TI (RF-08) -->
                 <article class="module-item module-item--admin" th:if="${navEsAdminTi}">
                     <h2 class="module-item__title">Administración de Usuarios y Roles</h2>
-                    <p class="module-item__desc">Exclusivo Administrador de TI: alta, edición, cambio de rol e inhabilitación.</p>
+                    <p class="module-item__desc">Exclusivo Administrador de TI: alta, edición, cambio de rol e inhabilitación (RF-12 a RF-17).</p>
+                    <p class="module-item__action">
+                        <a class="link-recuperar" th:href="@{/admin/usuarios}">Abrir directorio de colaboradores &rarr;</a>
+                    </p>
                 </article>
 
                 <article class="module-item module-item--admin" th:if="${navEsAdminTi}">

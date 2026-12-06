@@ -986,3 +986,431 @@ a:focus-visible {
     background-color: #FECACA;
     outline: none;
 }
+
+
+/* ==========================================================================
+   Botón Mi Perfil en Navbar y Pestañas Internas de Administración
+   ========================================================================== */
+.btn-nav-profile {
+    background-color: rgba(0, 149, 217, 0.25);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-nav-profile:hover,
+.btn-nav-profile:focus-visible {
+    background-color: var(--netcom-cyan);
+    border-color: var(--netcom-cyan);
+    color: #FFFFFF;
+    text-decoration: none;
+    outline: none;
+}
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 2px solid var(--netcom-border);
+}
+
+.admin-tab {
+    padding: 0.65rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    text-decoration: none;
+    border-radius: 6px 6px 0 0;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-tab:hover {
+    color: var(--netcom-indigo);
+    background-color: rgba(43, 57, 144, 0.05);
+    text-decoration: none;
+}
+
+.admin-tab--active {
+    color: var(--netcom-cyan);
+    border-bottom-color: var(--netcom-cyan);
+    background-color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Barra de Filtros y Acciones del Directorio de Usuarios (RF-12)
+   ========================================================================== */
+.toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.8fr) repeat(3, minmax(150px, 1fr)) auto;
+    gap: 0.65rem;
+    align-items: end;
+    background-color: var(--netcom-bg);
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.15rem;
+}
+
+.filter-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.filter-form__label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+}
+
+.filter-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.btn-outline {
+    background-color: #FFFFFF;
+    color: var(--netcom-text);
+    border: 1px solid #C9D5E0;
+    border-radius: 6px;
+    padding: 0.62rem 0.95rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-outline:hover {
+    background-color: #F1F5F9;
+    text-decoration: none;
+}
+
+.btn-sm {
+    padding: 0.42rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}
+
+.btn-link-edit {
+    background-color: #E8F5FC;
+    color: #007EB8;
+    border: 1px solid #B7E0F5;
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-link-edit:hover {
+    background-color: #D2ECFA;
+    text-decoration: none;
+}
+
+.btn-danger-solid {
+    background-color: #E53935;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 0.72rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-danger-solid:hover {
+    background-color: #C62828;
+}
+
+.btn-danger-solid:disabled {
+    background-color: #E5989B;
+    cursor: not-allowed;
+}
+
+.role-pill {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.role-pill--admin {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.role-pill--soporte {
+    background-color: #E8F5FC;
+    color: #007EB8;
+}
+
+.role-pill--solicitante {
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+/* ==========================================================================
+   Formulario 2x5 de Creación y Edición de Usuario (RF-13 a RF-16)
+   ========================================================================== */
+.form-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+    gap: 1rem 1.35rem;
+}
+
+.field-error {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--netcom-danger);
+}
+
+.form-control--error {
+    border-color: var(--netcom-danger);
+}
+
+.form-hint {
+    display: block;
+    margin-top: 0.28rem;
+    font-size: 0.78rem;
+    color: var(--netcom-muted);
+}
+
+.info-inline-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.83rem;
+    color: var(--netcom-muted);
+    line-height: 1.45;
+}
+
+.form-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+/* ==========================================================================
+   Confirmación de Baja Controlada (RF-17)
+   ========================================================================== */
+.baja-summary {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+    margin: 1rem 0 1.15rem;
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.baja-summary__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid #EEF2F6;
+}
+
+.baja-summary__row:last-child {
+    border-bottom: none;
+}
+
+.baja-summary__label {
+    color: var(--netcom-muted);
+    font-weight: 600;
+}
+
+.baja-summary__value {
+    color: var(--netcom-text);
+    font-weight: 700;
+}
+
+.auth-card__icon--danger {
+    background-color: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+
+/* ==========================================================================
+   Perfil Institucional y Tarjetas KPI (RF-18)
+   ========================================================================== */
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(300px, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 0.9rem;
+    border-radius: 50%;
+    background-color: #E0F2FE;
+    border: 2px solid var(--netcom-cyan);
+    color: var(--netcom-indigo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    font-weight: 800;
+}
+
+.profile-card__header {
+    text-align: center;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--netcom-border);
+}
+
+.profile-card__name {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.profile-card__cargo {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    color: var(--netcom-muted);
+}
+
+.profile-field {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.profile-field:last-child {
+    border-bottom: none;
+}
+
+.profile-field__label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.profile-field__value {
+    display: block;
+    margin-top: 0.12rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--netcom-text);
+    word-break: break-word;
+}
+
+.profile-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.95rem;
+    margin-top: 1rem;
+}
+
+.kpi-box {
+    border-radius: 8px;
+    padding: 1.1rem 0.9rem;
+    text-align: center;
+    border: 1px solid transparent;
+}
+
+.kpi-box--blue {
+    background-color: #EFF6FF;
+    border-color: #DBEAFE;
+    color: var(--netcom-indigo);
+}
+
+.kpi-box--amber {
+    background-color: #FEFCE8;
+    border-color: #FEF08A;
+    color: #B45309;
+}
+
+.kpi-box--green {
+    background-color: #F0FDF4;
+    border-color: #DCFCE7;
+    color: #16A34A;
+}
+
+.kpi-box--indigo {
+    background-color: #EEF2FF;
+    border-color: #C7D2FE;
+    color: var(--netcom-indigo);
+}
+
+.kpi-box__number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.kpi-box__label {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 960px) {
+    .filter-form {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .form-grid-2col,
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+}
