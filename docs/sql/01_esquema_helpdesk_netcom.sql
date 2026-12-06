@@ -219,3 +219,5 @@ INSERT INTO parametros_sla (prioridad, minutos_respuesta, minutos_resolucion, po
     ('MEDIA',   60, 480, 75),
     ('BAJA',   120, 1440, 75);
     
+    
+

@@ -6,10 +6,22 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @ControllerAdvice
 public class GlobalNavbarAdvice {
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public String manejarArchivoDemasiadoGrande(RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute(
+                "errorArchivo",
+                "El archivo adjunto supera el límite máximo permitido de 5,00 MB (RF-21)."
+        );
+        return "redirect:/mis-tickets/nuevo";
+    }
 
     @ModelAttribute
     public void poblarDatosNavbar(Authentication authentication, Model model) {

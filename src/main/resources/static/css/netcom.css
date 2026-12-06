@@ -1414,3 +1414,224 @@ a:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ==========================================================================
+   Módulos 3 y 4: Tickets, Prioridades, Duplicados y Evidencias (RF-19 a RF-24)
+   ========================================================================== */
+.kpi-grid--compact {
+    margin-top: 0;
+}
+
+.filter-form--tickets {
+    grid-template-columns: minmax(220px, 1.8fr) repeat(2, minmax(160px, 1fr)) auto;
+}
+
+.readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+}
+
+.readonly-field {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+}
+
+.readonly-field__label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.readonly-field__value {
+    display: block;
+    margin-top: 0.18rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--netcom-text);
+    word-break: break-word;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 115px;
+    line-height: 1.5;
+}
+
+.prio-pill {
+    display: inline-block;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.prio-pill--critica {
+    background-color: #B91C1C;
+    color: #FFFFFF;
+}
+
+.prio-pill--alta {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.prio-pill--media {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.prio-pill--baja {
+    background-color: #E0F2FE;
+    color: #0369A1;
+}
+
+.duplicate-alert {
+    background-color: var(--netcom-warn-bg);
+    border: 1px solid var(--netcom-warn-border);
+    border-left: 5px solid #D97706;
+    border-radius: var(--netcom-radius);
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 1.25rem;
+}
+
+.duplicate-alert__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.duplicate-alert__title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #92400E;
+}
+
+.duplicate-alert__desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    color: #78350F;
+}
+
+.duplicate-alert__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #92400E;
+}
+
+.duplicate-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.duplicate-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid #F3D17A;
+    border-radius: 6px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.87rem;
+}
+
+.ticket-code-box {
+    background-color: #F8FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 8px;
+    padding: 1.15rem 1rem;
+    margin: 1rem 0 1.25rem;
+    text-align: center;
+}
+
+.ticket-code-box__label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+
+.ticket-code-box__value {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--netcom-cyan);
+    letter-spacing: 0.04em;
+}
+
+.ticket-desc-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.ticket-desc-box__text {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--netcom-text);
+    white-space: pre-line;
+}
+
+.ticket-evidencias-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.evidencia-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.evidencia-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid var(--netcom-border);
+    border-radius: 6px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 960px) {
+    .filter-form--tickets {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .filter-form--tickets {
+        grid-template-columns: 1fr;
+    }
+}

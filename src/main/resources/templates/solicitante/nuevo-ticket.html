@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Incidencia | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Registro Incidencias')}"></header>
+
+    <main class="page-container">
+        <!-- Pestañas del Solicitante -->
+        <nav class="admin-tabs" aria-label="Secciones de solicitudes">
+            <a class="admin-tab" th:href="@{/mis-tickets}">
+                Bandeja de Tickets
+            </a>
+            <a class="admin-tab admin-tab--active" th:href="@{/mis-tickets/nuevo}">
+                Registrar Incidencia
+            </a>
+        </nav>
+
+        <!-- Alerta preventiva de posibles tickets duplicados en los últimos 30 minutos (RF-23) -->
+        <section th:if="${posiblesDuplicados != null and !#lists.isEmpty(posiblesDuplicados)}"
+                 class="duplicate-alert"
+                 role="alert">
+            <div class="duplicate-alert__header">
+                <h2 class="duplicate-alert__title">
+                    &#9888; Posible Ticket Duplicado Detectado (últimos 30 minutos)
+                </h2>
+                <span class="badge badge--indigo">Aviso preventivo RF-23</span>
+            </div>
+            <p class="duplicate-alert__desc">
+                Se encontraron uno o más tickets activos registrados recientemente en la misma categoría con un asunto similar. Verifique si corresponde al mismo incidente antes de crear un nuevo caso:
+            </p>
+            <ul class="duplicate-list">
+                <li th:each="dup : ${posiblesDuplicados}" class="duplicate-list__item">
+                    <div>
+                        <strong class="cell-code" th:text="${dup.codigoTicket}">TK-0001</strong>
+                        &mdash; <span th:text="${dup.asunto}">Asunto</span>
+                        <span class="cell-sub">
+                            (<span th:text="${#temporals.format(dup.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">hora</span>
+                            &bull; Estado: <span th:text="${dup.estado.name()}">ABIERTO</span>)
+                        </span>
+                    </div>
+                    <a class="btn-link-edit" th:href="@{/mis-tickets/{id}/confirmacion(id=${dup.id})}">
+                        Ver ticket existente
+                    </a>
+                </li>
+            </ul>
+            <p th:if="${teniaArchivoSeleccionado}" class="duplicate-alert__note">
+                Nota: Si había adjuntado una evidencia, vuelva a seleccionar el archivo antes de confirmar la creación.
+            </p>
+        </section>
+
+        <div th:if="${errorArchivo != null}" class="alert alert-danger" role="alert" th:text="${errorArchivo}">
+            Error de archivo adjunto.
+        </div>
+
+        <form th:action="@{/mis-tickets/nuevo}"
+              th:object="${ticketForm}"
+              method="post"
+              enctype="multipart/form-data"
+              id="formNuevoTicket"
+              novalidate>
+
+            <input type="hidden" id="confirmarDuplicado" name="confirmarDuplicado" th:value="${posiblesDuplicados != null and !#lists.isEmpty(posiblesDuplicados)} ? 'true' : 'false'">
+
+            <!-- TARJETA 1: Datos del Solicitante autocompletados en solo lectura (RF-19) -->
+            <section class="card" style="margin-bottom: 1.2rem;">
+                <div class="card__header">
+                    <div>
+                        <h1 class="card__title">1. Datos del Solicitante</h1>
+                        <p class="card__subtitle">
+                            Cargados automáticamente desde su cuenta institucional activa (RF-19).
+                        </p>
+                    </div>
+                    <span class="badge badge--active">Autocompletado</span>
+                </div>
+
+                <div class="readonly-grid">
+                    <div class="readonly-field">
+                        <span class="readonly-field__label">Nombre Completo</span>
+                        <span class="readonly-field__value" th:text="${solicitante.nombresApellidos}">Nombre</span>
+                    </div>
+                    <div class="readonly-field">
+                        <span class="readonly-field__label">Cédula</span>
+                        <span class="readonly-field__value" th:text="${solicitante.cedula}">1098765432</span>
+                    </div>
+                    <div class="readonly-field">
+                        <span class="readonly-field__label">Sede Institucional</span>
+                        <span class="readonly-field__value" th:text="${solicitante.sede.nombre}">Clínica Girón</span>
+                    </div>
+                    <div class="readonly-field">
+                        <span class="readonly-field__label">Área / Servicio</span>
+                        <span class="readonly-field__value" th:text="${solicitante.area.nombre}">Urgencias - Triage</span>
+                    </div>
+                    <div class="readonly-field">
+                        <span class="readonly-field__label">Cargo Institucional</span>
+                        <span class="readonly-field__value" th:text="${solicitante.cargo}">Médico General</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TARJETA 2: Detalles del Incidente y Evidencia (RF-20, RF-21, RNF-37) -->
+            <section class="card">
+                <div class="card__header">
+                    <div>
+                        <h2 class="card__title">2. Detalles del Incidente</h2>
+                        <p class="card__subtitle">
+                            Describa con claridad el problema presentado para priorizar su atención (RF-20).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-grid-2col">
+                    <div class="form-group">
+                        <label class="form-label" for="categoria">Categoría Técnica *</label>
+                        <select
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('categoria')} ? ' form-control--error' : ''"
+                            id="categoria"
+                            th:field="*{categoria}"
+                            required>
+                            <option value="">Seleccione una categoría...</option>
+                            <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}">Categoría</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="prioridadSugerida">Prioridad Sugerida *</label>
+                        <select
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('prioridadSugerida')} ? ' form-control--error' : ''"
+                            id="prioridadSugerida"
+                            th:field="*{prioridadSugerida}"
+                            required>
+                            <option
+                                th:each="p : ${prioridades}"
+                                th:value="${p.name()}"
+                                th:text="${p.name() == 'CRITICA'} ? 'CRÍTICA (Interrupción total del servicio)' : (${p.name() == 'ALTA'} ? 'ALTA (Urgente)' : (${p.name() == 'MEDIA'} ? 'MEDIA (Normal)' : 'BAJA (Consulta / No urgente)'))">
+                                MEDIA
+                            </option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('prioridadSugerida')}" th:errors="*{prioridadSugerida}"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="asunto">Asunto Breve *</label>
+                    <input
+                        class="form-control"
+                        th:classappend="${#fields.hasErrors('asunto')} ? ' form-control--error' : ''"
+                        type="text"
+                        id="asunto"
+                        th:field="*{asunto}"
+                        maxlength="180"
+                        placeholder="Ej. No enciende el computador del consultorio 3"
+                        required>
+                    <span class="field-error" th:if="${#fields.hasErrors('asunto')}" th:errors="*{asunto}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="descripcion">Descripción Detallada del Fallo *</label>
+                    <textarea
+                        class="form-control form-textarea"
+                        th:classappend="${#fields.hasErrors('descripcion')} ? ' form-control--error' : ''"
+                        id="descripcion"
+                        th:field="*{descripcion}"
+                        rows="5"
+                        placeholder="Explique qué estaba realizando, mensajes de error visibles o desde cuándo se presenta la falla..."
+                        required></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="archivoEvidencia">
+                        Evidencia Adjunta (Opcional &mdash; Formatos .jpg, .jpeg, .png o .pdf | Máximo 5,00 MB)
+                    </label>
+                    <input
+                        class="form-control"
+                        type="file"
+                        id="archivoEvidencia"
+                        name="archivoEvidencia"
+                        accept=".jpg,.jpeg,.png,.pdf">
+                    <span class="form-hint">
+                        El servidor valida tamaño, extensión y firma binaria real (Magic Bytes) para su seguridad (RF-21, RNF-37).
+                    </span>
+                </div>
+
+                <div class="form-footer-actions">
+                    <a class="btn-outline" th:href="@{/mis-tickets}">Cancelar</a>
+
+                    <button th:if="${posiblesDuplicados == null or #lists.isEmpty(posiblesDuplicados)}"
+                            type="submit"
+                            class="btn btn-primary">
+                        Generar Ticket de Soporte
+                    </button>
+
+                    <button th:if="${posiblesDuplicados != null and !#lists.isEmpty(posiblesDuplicados)}"
+                            type="submit"
+                            class="btn btn-secondary">
+                        Confirmar y crear de todas formas
+                    </button>
+                </div>
+            </section>
+        </form>
+    </main>
+</body>
+</html>

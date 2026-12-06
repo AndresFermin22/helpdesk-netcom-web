@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Ticket ' + ${ticket.codigoTicket} + ' | NETCOM Soporte TI'">
+        Incidencia Registrada | NETCOM Soporte TI
+    </title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Confirmación de Solicitud')}"></header>
+
+    <main class="page-container page-container--narrow">
+        <section class="auth-card auth-card--wide" style="margin: 0 auto; max-width: 680px;">
+            <div class="auth-card__top-bar auth-card__top-bar--green"></div>
+
+            <div class="auth-card__body">
+                <div class="auth-card__icon auth-card__icon--green" aria-hidden="true">&#10004;</div>
+
+                <h1 class="auth-card__title">&iexcl;Incidencia Registrada!</h1>
+                <p class="auth-card__subtitle">
+                    El equipo de Soporte TI ha recibido su reporte y lo atenderá de acuerdo con los tiempos de servicio establecidos (RF-22).
+                </p>
+
+                <!-- Caja punteada destacada con el código consecutivo único (PanelTicketCreado / RF-22) -->
+                <div class="ticket-code-box">
+                    <span class="ticket-code-box__label">SU NÚMERO DE TICKET ES:</span>
+                    <span class="ticket-code-box__value" th:text="${ticket.codigoTicket}">TK-0001</span>
+                </div>
+
+                <!-- Resumen estructurado del ticket -->
+                <div class="baja-summary">
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Asunto</span>
+                        <span class="baja-summary__value" th:text="${ticket.asunto}">Asunto</span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Categoría</span>
+                        <span class="baja-summary__value" th:text="${ticket.categoria}">Categoría</span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Prioridad Sugerida / Vigente</span>
+                        <span class="baja-summary__value">
+                            <span
+                                class="prio-pill"
+                                th:classappend="${ticket.prioridadAprobada.name() == 'CRITICA'} ? ' prio-pill--critica' : (${ticket.prioridadAprobada.name() == 'ALTA'} ? ' prio-pill--alta' : (${ticket.prioridadAprobada.name() == 'MEDIA'} ? ' prio-pill--media' : ' prio-pill--baja'))"
+                                th:text="${ticket.prioridadAprobada.name()}">
+                                MEDIA
+                            </span>
+                        </span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Estado Actual</span>
+                        <span class="baja-summary__value">
+                            <span class="status-pill status-pill--usada" th:text="${ticket.estado.name()}">ABIERTO</span>
+                        </span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Sede / Área</span>
+                        <span class="baja-summary__value">
+                            <span th:text="${ticket.sede.nombre}">Clínica Girón</span> &bull;
+                            <span th:text="${ticket.area.nombre}">Área</span>
+                        </span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Fecha de Registro</span>
+                        <span class="baja-summary__value"
+                              th:text="${#temporals.format(ticket.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">
+                            06/12/2026 01:00 PM
+                        </span>
+                    </div>
+                    <div class="baja-summary__row" th:if="${ticket.fechaLimiteSla != null}">
+                        <span class="baja-summary__label">Fecha Límite SLA Estimada</span>
+                        <span class="baja-summary__value"
+                              th:text="${#temporals.format(ticket.fechaLimiteSla, 'dd/MM/yyyy hh:mm a')}">
+                            06/12/2026 05:00 PM
+                        </span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Técnico Asignado</span>
+                        <span class="baja-summary__value"
+                              th:text="${ticket.tecnicoAsignado != null} ? ${ticket.tecnicoAsignado.nombresApellidos} : 'Pendiente por asignar'">
+                            Pendiente por asignar
+                        </span>
+                    </div>
+                </div>
+
+                <div class="ticket-desc-box">
+                    <span class="readonly-field__label">Descripción del Incidente</span>
+                    <p class="ticket-desc-box__text" th:text="${ticket.descripcion}">Descripción</p>
+                </div>
+
+                <!-- Evidencias adjuntas descargables de forma segura (RF-21) -->
+                <div class="ticket-evidencias-box" th:if="${!#lists.isEmpty(evidencias)}">
+                    <span class="readonly-field__label">Evidencia Adjunta</span>
+                    <ul class="evidencia-list">
+                        <li th:each="ev : ${evidencias}" class="evidencia-list__item">
+                            <div>
+                                <strong th:text="${ev.nombreOriginal}">captura.png</strong>
+                                <span class="cell-sub" th:text="' (' + ${formateadorTamano.formatearTamano(ev.pesoBytes)} + ')'"></span>
+                            </div>
+                            <a class="btn-link-edit" th:href="@{/evidencias/{id}/descargar(id=${ev.id})}">
+                                Descargar evidencia
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="form-footer-actions" style="justify-content: center;">
+                    <a class="btn-outline" th:href="@{/mis-tickets}">Ver mis tickets</a>
+                    <a class="btn btn-primary" th:href="@{/mis-tickets/nuevo}">Registrar otro</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

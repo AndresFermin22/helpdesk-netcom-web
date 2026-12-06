@@ -10,9 +10,4 @@ public class PortalPuenteController {
     public String bandejaTi() {
         return "ti/bandeja";
     }
-
-    @GetMapping("/mis-tickets")
-    public String misTickets() {
-        return "solicitante/mis-tickets";
-    }
 }
