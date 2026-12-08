@@ -79,6 +79,9 @@ public class SecurityConfig {
                     .hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
                 // RF-08: Demás módulos administrativos exclusivos de Administrador de TI
                 .requestMatchers("/admin/**").hasRole("ADMINISTRADOR_TI")
+                // RF-08 y RF-54..RF-57: Dashboard gerencial de KPIs exclusivo del Administrador de TI
+                .requestMatchers("/ti/dashboard/**").hasRole("ADMINISTRADOR_TI")
+                // RF-07, RF-08, RF-52 y RF-53: Bandeja TI, Inventario y Exportación de Reportes
                 .requestMatchers("/ti/**").hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
                 .requestMatchers(
                         "/mis-tickets/**",

@@ -17,8 +17,10 @@
             <nav class="netcom-navbar__links" aria-label="Navegación TI" th:if="${navAutenticado and navEsPersonalTi}">
                 <a class="netcom-nav-link" th:href="@{/ti/bandeja}">Bandeja TI</a>
                 <a class="netcom-nav-link" th:href="@{/ti/inventario}">Inventario TI</a>
+                <a class="netcom-nav-link" th:if="${navEsAdminTi}" th:href="@{/ti/dashboard}">Dashboard</a>
+                <a class="netcom-nav-link" th:href="@{/ti/reportes}">Reportes</a>
                 <a class="netcom-nav-link" th:href="@{/admin/recuperaciones}">Recuperaciones</a>
-                <a class="netcom-nav-link" th:if="${navEsAdminTi}" th:href="@{/admin/usuarios}">Administración de Usuarios</a>
+                <a class="netcom-nav-link" th:if="${navEsAdminTi}" th:href="@{/admin/usuarios}">Usuarios</a>
             </nav>
 
             <!-- Navegación para Usuario Solicitante (RF-06) -->

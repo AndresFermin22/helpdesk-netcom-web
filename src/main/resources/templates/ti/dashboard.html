@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Gerencial de KPIs | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Dashboard Gerencial de KPIs')}"></header>
+
+    <main class="page-container">
+        <!-- Encabezado y filtros de período / sede -->
+        <section class="card">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Panel Gerencial de Indicadores (KPIs y SLA)</h1>
+                    <p class="card__subtitle">
+                        Métricas operativas en tiempo real de mesa de ayuda, cumplimiento de acuerdos SLA e inventario institucional (RF-54 a RF-57).
+                    </p>
+                </div>
+                <div class="toolbar-actions">
+                    <a class="btn btn-primary btn-sm" th:href="@{/ti/reportes}">Exportar Reportes</a>
+                    <a class="btn-outline btn-sm" th:href="@{/ti/bandeja}">Ver Bandeja TI</a>
+                </div>
+            </div>
+
+            <form class="filter-form filter-form--dashboard" th:action="@{/ti/dashboard}" method="get">
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroFechaInicio">Fecha Inicio</label>
+                    <input
+                        class="form-control"
+                        type="date"
+                        id="filtroFechaInicio"
+                        name="fechaInicio"
+                        th:value="${filtroFechaInicio}">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroFechaFin">Fecha Fin</label>
+                    <input
+                        class="form-control"
+                        type="date"
+                        id="filtroFechaFin"
+                        name="fechaFin"
+                        th:value="${filtroFechaFin}">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSedeId">Sede Institucional</label>
+                    <select class="form-control" id="filtroSedeId" name="sedeId">
+                        <option value="">Todas las sedes (3 sedes)</option>
+                        <option
+                            th:each="sedeItem : ${sedes}"
+                            th:value="${sedeItem.id}"
+                            th:text="${sedeItem.nombre}"
+                            th:selected="${filtroSedeId != null and filtroSedeId == sedeItem.id}">
+                            Sede
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn-secondary btn-sm">Aplicar Filtros</button>
+                    <a class="btn-outline btn-sm" th:href="@{/ti/dashboard}">Limpiar</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- Tarjetas KPI principales -->
+        <section class="kpi-grid kpi-grid--dashboard" aria-label="Indicadores principales">
+            <div class="kpi-box kpi-box--indigo">
+                <span class="kpi-box__number" th:text="${kpi.totalTicketsPeriodo}">0</span>
+                <span class="kpi-box__label">Tickets Válidos (Período)</span>
+                <span class="kpi-box__meta">
+                    Anulados excluidos: <strong th:text="${kpi.ticketsAnulados}">0</strong>
+                </span>
+            </div>
+
+            <div class="kpi-box kpi-box--blue">
+                <span class="kpi-box__number" th:text="${kpi.ticketsActivos}">0</span>
+                <span class="kpi-box__label">Tickets Activos</span>
+                <span class="kpi-box__meta">
+                    Riesgo &ge;75%: <strong th:text="${kpi.activosEnRiesgo}">0</strong>
+                    &bull; Vencidos: <strong th:text="${kpi.activosVencidos}">0</strong>
+                </span>
+            </div>
+
+            <div class="kpi-box kpi-box--green">
+                <span class="kpi-box__number" th:text="${kpi.ticketsResueltos}">0</span>
+                <span class="kpi-box__label">Tickets Resueltos</span>
+                <span class="kpi-box__meta">
+                    Reabiertos: <strong th:text="${kpi.ticketsReabiertos}">0</strong>
+                    (<span th:text="${kpi.porcentajeReaperturaTexto}">0.0%</span>)
+                </span>
+            </div>
+
+            <div class="kpi-box kpi-box--sla">
+                <span class="kpi-box__number" th:text="${kpi.porcentajeCumplimientoSlaTexto}">Sin cierres</span>
+                <span class="kpi-box__label">Cumplimiento SLA</span>
+                <span class="kpi-box__meta" th:if="${kpi.tieneDatosSla}">
+                    <strong th:text="${kpi.cumplidosSla}">0</strong> de
+                    <strong th:text="${kpi.totalResueltosConSla}">0</strong> cerrados a tiempo
+                </span>
+                <span class="kpi-box__meta" th:unless="${kpi.tieneDatosSla}">
+                    Sin tickets resueltos en el rango
+                </span>
+            </div>
+
+            <div class="kpi-box kpi-box--amber">
+                <span class="kpi-box__number kpi-box__number--sm" th:text="${kpi.tiempoPromedioResolucion}">Sin datos</span>
+                <span class="kpi-box__label">Tiempo Prom. Resolución</span>
+                <span class="kpi-box__meta">
+                    Asignación prom.: <strong th:text="${kpi.tiempoPromedioAsignacion}">Sin datos</strong>
+                </span>
+            </div>
+
+            <div class="kpi-box kpi-box--storage">
+                <span class="kpi-box__number kpi-box__number--sm" th:text="${kpi.almacenamientoMbTexto}">0.00 MB</span>
+                <span class="kpi-box__label">Evidencias Adjuntas (RF-56)</span>
+                <span class="kpi-box__meta">
+                    <strong th:text="${kpi.totalArchivosEvidencia}">0</strong> archivos &bull;
+                    <span th:text="${kpi.porcentajeAlmacenamiento}">0</span>% de 500 MB
+                </span>
+            </div>
+        </section>
+
+        <!-- Gráficas de distribución (pure HTML/CSS, sin librerías JS externas) -->
+        <section class="dashboard-grid-2col" style="margin-top: 1.25rem;">
+            <!-- Por Estado -->
+            <article class="card">
+                <h2 class="card__title">Distribución por Estado</h2>
+                <p class="card__subtitle">Incluye anulados para referencia de auditoría administrativa.</p>
+                <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.porEstado)}">
+                    <div class="bar-chart-item" th:each="barra : ${kpi.porEstado}">
+                        <div class="bar-chart-item__head">
+                            <span class="bar-chart-item__label" th:text="${barra.etiqueta}">Estado</span>
+                            <span class="bar-chart-item__value">
+                                <strong th:text="${barra.cantidad}">0</strong>
+                                (<span th:text="${barra.porcentaje}">0</span>%)
+                            </span>
+                        </div>
+                        <div class="bar-track" role="progressbar" th:attr="aria-valuenow=${barra.porcentaje}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="bar-fill" th:classappend="' ' + ${barra.estiloBarra}" th:style="'width:' + ${barra.porcentaje} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Por Prioridad Aprobada -->
+            <article class="card">
+                <h2 class="card__title">Distribución por Prioridad Aprobada</h2>
+                <p class="card__subtitle">Prioridad vigente validada por Soporte TI sobre tickets válidos.</p>
+                <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.porPrioridad)}">
+                    <div class="bar-chart-item" th:each="barra : ${kpi.porPrioridad}">
+                        <div class="bar-chart-item__head">
+                            <span class="bar-chart-item__label" th:text="${barra.etiqueta}">Prioridad</span>
+                            <span class="bar-chart-item__value">
+                                <strong th:text="${barra.cantidad}">0</strong>
+                                (<span th:text="${barra.porcentaje}">0</span>%)
+                            </span>
+                        </div>
+                        <div class="bar-track" role="progressbar" th:attr="aria-valuenow=${barra.porcentaje}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="bar-fill" th:classappend="' ' + ${barra.estiloBarra}" th:style="'width:' + ${barra.porcentaje} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Por Categoría -->
+            <article class="card">
+                <h2 class="card__title">Incidencias por Categoría Técnica</h2>
+                <p class="card__subtitle">Principales tipos de fallo reportados en el período.</p>
+                <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.porCategoria)}">
+                    <div class="bar-chart-item" th:each="barra : ${kpi.porCategoria}">
+                        <div class="bar-chart-item__head">
+                            <span class="bar-chart-item__label" th:text="${barra.etiqueta}">Categoría</span>
+                            <span class="bar-chart-item__value">
+                                <strong th:text="${barra.cantidad}">0</strong>
+                                (<span th:text="${barra.porcentaje}">0</span>%)
+                            </span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" th:classappend="' ' + ${barra.estiloBarra}" th:style="'width:' + ${barra.porcentaje} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="empty-inline" th:if="${#lists.isEmpty(kpi.porCategoria)}">
+                    No se registran tickets en el rango seleccionado.
+                </p>
+            </article>
+
+            <!-- Por Sede -->
+            <article class="card">
+                <h2 class="card__title">Distribución por Sede</h2>
+                <p class="card__subtitle">Volumen operativo en Clínica Girón, PAS Nuevo Girón y PAS Malpaso.</p>
+                <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.porSede)}">
+                    <div class="bar-chart-item" th:each="barra : ${kpi.porSede}">
+                        <div class="bar-chart-item__head">
+                            <span class="bar-chart-item__label" th:text="${barra.etiqueta}">Sede</span>
+                            <span class="bar-chart-item__value">
+                                <strong th:text="${barra.cantidad}">0</strong>
+                                (<span th:text="${barra.porcentaje}">0</span>%)
+                            </span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" th:classappend="' ' + ${barra.estiloBarra}" th:style="'width:' + ${barra.porcentaje} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="empty-inline" th:if="${#lists.isEmpty(kpi.porSede)}">
+                    No se registran tickets por sede en el rango seleccionado.
+                </p>
+            </article>
+        </section>
+
+        <!-- Top Áreas y Top Equipos con más fallos (RF-57) -->
+        <section class="dashboard-grid-2col" style="margin-top: 1.25rem;">
+            <article class="card">
+                <h2 class="card__title">Top 5 Áreas con Mayor Incidencia (RF-57)</h2>
+                <p class="card__subtitle">Servicios asistenciales o administrativos con mayor demanda de soporte.</p>
+                <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.topAreas)}">
+                    <div class="bar-chart-item" th:each="barra : ${kpi.topAreas}">
+                        <div class="bar-chart-item__head">
+                            <span class="bar-chart-item__label" th:text="${barra.etiqueta}">Área</span>
+                            <span class="bar-chart-item__value">
+                                <strong th:text="${barra.cantidad}">0</strong>
+                                (<span th:text="${barra.porcentaje}">0</span>%)
+                            </span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" th:classappend="' ' + ${barra.estiloBarra}" th:style="'width:' + ${barra.porcentaje} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="empty-inline" th:if="${#lists.isEmpty(kpi.topAreas)}">
+                    Aún no hay datos suficientes para clasificar áreas.
+                </p>
+            </article>
+
+            <article class="card">
+                <h2 class="card__title">Top 5 Equipos con Más Incidentes (RF-57)</h2>
+                <p class="card__subtitle">Computadores del inventario con mayor recurrencia de tickets vinculados.</p>
+                <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.topEquipos)}">
+                    <div class="bar-chart-item" th:each="barra : ${kpi.topEquipos}">
+                        <div class="bar-chart-item__head">
+                            <span class="bar-chart-item__label" th:text="${barra.etiqueta}">Equipo</span>
+                            <span class="bar-chart-item__value">
+                                <strong th:text="${barra.cantidad}">0</strong>
+                                (<span th:text="${barra.porcentaje}">0</span>%)
+                            </span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" th:classappend="' ' + ${barra.estiloBarra}" th:style="'width:' + ${barra.porcentaje} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="empty-inline" th:if="${#lists.isEmpty(kpi.topEquipos)}">
+                    Ningún ticket del período tiene aún un equipo de inventario vinculado.
+                </p>
+            </article>
+        </section>
+
+        <!-- Carga y Rendimiento por Técnico (RF-55) -->
+        <section class="card" style="margin-top: 1.25rem;">
+            <div class="toolbar-row">
+                <div>
+                    <h2 class="card__title">Carga y Rendimiento por Ingeniero de Soporte (RF-55)</h2>
+                    <p class="card__subtitle">
+                        Distribución de casos asignados, activos, resueltos y porcentaje de cumplimiento SLA individual.
+                    </p>
+                </div>
+            </div>
+
+            <div class="table-responsive" th:if="${!#lists.isEmpty(kpi.cargaPorTecnico)}">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ingeniero / Técnico TI</th>
+                            <th>Usuario</th>
+                            <th>Total Asignados</th>
+                            <th>Activos</th>
+                            <th>Resueltos</th>
+                            <th>Cumplimiento SLA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="tec : ${kpi.cargaPorTecnico}">
+                            <td><strong th:text="${tec.nombreCompleto}">Técnico</strong></td>
+                            <td><code th:text="${tec.usuarioRed}">usuario</code></td>
+                            <td th:text="${tec.asignados}">0</td>
+                            <td th:text="${tec.activos}">0</td>
+                            <td th:text="${tec.resueltos}">0</td>
+                            <td>
+                                <span class="badge badge--indigo" th:text="${tec.cumplimientoSlaTexto}">Sin cierres</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty-inline" th:if="${#lists.isEmpty(kpi.cargaPorTecnico)}">
+                No existen tickets asignados a técnicos en el período consultado.
+            </p>
+        </section>
+
+        <!-- Resumen Ejecutivo de Inventario TI -->
+        <section class="card" style="margin-top: 1.25rem;">
+            <div class="toolbar-row">
+                <div>
+                    <h2 class="card__title">Estado del Parque Tecnológico e Inventario TI</h2>
+                    <p class="card__subtitle">
+                        Consolidado de equipos auditados por el agente local y cambios de hardware detectados en los últimos 30 días.
+                    </p>
+                </div>
+                <div class="toolbar-actions">
+                    <a class="btn-outline btn-sm" th:href="@{/ti/inventario}">Abrir Inventario</a>
+                    <a class="btn btn-excel btn-sm" th:href="@{/ti/reportes(tab='inventario')}">Exportar Inventario</a>
+                </div>
+            </div>
+
+            <div class="kpi-grid kpi-grid--global">
+                <div class="kpi-box kpi-box--indigo">
+                    <span class="kpi-box__number" th:text="${kpi.inventario.totalEquipos}">0</span>
+                    <span class="kpi-box__label">Equipos Registrados</span>
+                </div>
+                <div class="kpi-box kpi-box--green">
+                    <span class="kpi-box__number" th:text="${kpi.inventario.sincronizadosAlDia}">0</span>
+                    <span class="kpi-box__label">Sincronizados al Día</span>
+                </div>
+                <div class="kpi-box kpi-box--blue">
+                    <span class="kpi-box__number" th:text="${kpi.inventario.auditoriaPendiente}">0</span>
+                    <span class="kpi-box__label">Auditoría Pendiente</span>
+                </div>
+                <div class="kpi-box kpi-box--amber">
+                    <span class="kpi-box__number" th:text="${kpi.inventario.sinComunicacion}">0</span>
+                    <span class="kpi-box__label">Sin Comunicación</span>
+                </div>
+                <div class="kpi-box kpi-box--danger">
+                    <span class="kpi-box__number" th:text="${kpi.inventario.auditoriaConError + kpi.inventario.interrupcionReportada}">0</span>
+                    <span class="kpi-box__label">Error / Interrupción</span>
+                </div>
+                <div class="kpi-box kpi-box--sla">
+                    <span class="kpi-box__number" th:text="${kpi.inventario.equiposConCambiosRecientes}">0</span>
+                    <span class="kpi-box__label">Cambios HW (30 días)</span>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
