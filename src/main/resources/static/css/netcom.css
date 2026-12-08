@@ -60,106 +60,143 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   Barra Superior Corporativa (fragments/navbar.html)
+   Barra Superior Corporativa en 2 Niveles (fragments/navbar.html)
    ========================================================================== */
 .netcom-navbar {
-    background-color: var(--netcom-indigo);
-    color: #FFFFFF;
-    padding: 0.75rem 1.5rem;
-    box-shadow: 0 2px 10px rgba(31, 43, 112, 0.18);
+    box-shadow: 0 2px 10px rgba(31, 43, 112, 0.10);
 }
 
-.netcom-navbar__inner {
-    max-width: 1200px;
+.netcom-navbar__top {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    padding: 0.7rem 1.5rem;
+}
+
+.netcom-navbar__top-inner {
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.25rem;
+    gap: 16px;
 }
 
 .netcom-navbar__brand {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.netcom-navbar__titles {
     min-width: 0;
 }
 
 .netcom-navbar__logo-box {
-    background-color: #FFFFFF;
-    border-radius: 6px;
-    padding: 0.25rem 0.55rem;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 4px 10px;
+    border-radius: 8px;
+    height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    text-decoration: none;
+}
+
+.netcom-navbar__logo-box:hover,
+.netcom-navbar__logo-box:focus-visible {
+    background: #FFFFFF;
+    text-decoration: none;
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 2px;
 }
 
 .netcom-navbar__logo {
     height: 32px;
     width: auto;
+    object-fit: contain;
     display: block;
 }
 
+/*
+ * Clase opcional para renderizar el logotipo completamente blanco sobre #2B3990
+ * sin placa de fondo (aplicar .logo-mono a la etiqueta <img> y background: transparent en .netcom-navbar__logo-box):
+ *
+ * .logo-mono {
+ *     filter: brightness(0) invert(1);
+ * }
+ */
+
 .netcom-navbar__title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.04rem;
     font-weight: 700;
     color: #FFFFFF;
     letter-spacing: 0.01em;
+    line-height: 1.25;
 }
 
 .netcom-navbar__subtitle {
-    margin: 0;
-    font-size: 0.78rem;
+    margin: 0.1rem 0 0;
+    font-size: 0.76rem;
     color: #D2E1F5;
+    line-height: 1.3;
 }
 
 .netcom-navbar__user {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.75rem 1rem;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
 .netcom-navbar__identity {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    line-height: 1.25;
+    line-height: 1.2;
+    padding: 0 0.25rem;
 }
 
 .netcom-navbar__name {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: #FFFFFF;
+    white-space: nowrap;
 }
 
 .netcom-navbar__role {
     display: inline-block;
-    margin-top: 0.15rem;
-    padding: 0.12rem 0.5rem;
+    margin-top: 0.16rem;
+    padding: 0.12rem 0.52rem;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.18);
     color: #EAF4FF;
+    white-space: nowrap;
 }
 
 .netcom-logout-form {
     margin: 0;
+    flex-shrink: 0;
 }
 
 .btn-logout {
     background-color: rgba(255, 255, 255, 0.14);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.38);
     border-radius: 6px;
-    padding: 0.48rem 0.9rem;
-    font-size: 0.85rem;
+    padding: 0.45rem 0.88rem;
+    font-size: 0.83rem;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -168,6 +205,18 @@ a:focus-visible {
     background-color: rgba(255, 255, 255, 0.26);
     border-color: #FFFFFF;
     outline: none;
+}
+
+/* Nivel inferior: Sub-barra de navegación corporativa */
+.netcom-navbar__subnav {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #DCE8F0;
+    padding: 0 1.5rem;
+}
+
+.netcom-navbar__subnav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
 }
 
 /* ==========================================================================
@@ -597,30 +646,49 @@ a:focus-visible {
 
 
 /* ==========================================================================
-   Navegación TI en Barra Superior y Enlaces Secundarios
+   Navegación en Sub-barra Corporativa y Enlaces Secundarios
    ========================================================================== */
 .netcom-navbar__links {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
+    align-items: stretch;
+    gap: 8px;
 }
 
 .netcom-nav-link {
-    color: #EAF4FF;
+    display: inline-flex;
+    align-items: center;
+    color: var(--netcom-indigo);
     font-size: 0.88rem;
     font-weight: 600;
-    padding: 0.42rem 0.85rem;
-    border-radius: 6px;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    padding: 0.68rem 0.95rem;
+    border-bottom: 3px solid transparent;
+    border-radius: 6px 6px 0 0;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .netcom-nav-link:hover,
 .netcom-nav-link:focus-visible {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
+    background-color: #F1F6FB;
+    color: var(--netcom-indigo);
+    border-bottom-color: rgba(0, 149, 217, 0.45);
     text-decoration: none;
     outline: none;
+}
+
+.netcom-nav-link--active {
+    color: var(--netcom-indigo);
+    font-weight: 700;
+    background-color: #F4F9FB;
+    border-bottom-color: var(--netcom-green);
+}
+
+.netcom-nav-link--active:hover,
+.netcom-nav-link--active:focus-visible {
+    background-color: #EEF7E8;
+    border-bottom-color: var(--netcom-green);
 }
 
 .module-item__action {
@@ -994,11 +1062,12 @@ a:focus-visible {
 .btn-nav-profile {
     background-color: rgba(0, 149, 217, 0.25);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.38);
     border-radius: 6px;
     padding: 0.45rem 0.85rem;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     font-weight: 600;
+    white-space: nowrap;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -1646,11 +1715,12 @@ a:focus-visible {
     gap: 0.45rem;
     background-color: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.32);
     border-radius: 6px;
-    padding: 0.42rem 0.75rem;
-    font-size: 0.84rem;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.83rem;
     font-weight: 600;
+    white-space: nowrap;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -2776,6 +2846,61 @@ img {
     }
 }
 
+/* Adaptación fluida de cabecera en zoom 125%-150% y tablets */
+@media (max-width: 1080px) {
+    .netcom-navbar__top {
+        padding: 0.7rem 1rem;
+    }
+
+    .netcom-navbar__top-inner {
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+    }
+
+    .netcom-navbar__user {
+        flex-wrap: wrap;
+        margin-left: auto;
+        gap: 0.55rem 0.75rem;
+    }
+
+    .netcom-navbar__subnav {
+        padding: 0 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .netcom-navbar__top-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .netcom-navbar__user {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+        padding-top: 0.6rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        gap: 0.55rem 0.75rem;
+    }
+
+    .netcom-navbar__identity {
+        align-items: flex-start;
+        padding: 0;
+        margin-right: auto;
+    }
+
+    .netcom-navbar__links {
+        gap: 4px;
+        padding: 0.25rem 0;
+    }
+
+    .netcom-nav-link {
+        padding: 0.52rem 0.75rem;
+        font-size: 0.84rem;
+    }
+}
+
 /* Breakpoint móvil dedicado para técnicos en campo (360px - 430px) */
 @media (max-width: 480px) {
     .page-container {
@@ -2800,33 +2925,63 @@ img {
         padding: 1.35rem 1.1rem;
     }
 
-    .netcom-navbar__inner {
+    .netcom-navbar__top {
         padding: 0.65rem 0.75rem;
-        gap: 0.55rem;
+    }
+
+    .netcom-navbar__brand {
+        gap: 0.65rem;
+    }
+
+    .netcom-navbar__logo-box {
+        height: 38px;
+        padding: 3px 8px;
+    }
+
+    .netcom-navbar__logo {
+        height: 28px;
     }
 
     .netcom-navbar__title {
-        font-size: 0.96rem;
+        font-size: 0.95rem;
     }
 
     .netcom-navbar__subtitle {
-        font-size: 0.72rem;
+        font-size: 0.71rem;
+    }
+
+    .netcom-navbar__user {
+        gap: 0.45rem 0.55rem;
+    }
+
+    .netcom-navbar__identity {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        order: -1;
+    }
+
+    .btn-nav-notif,
+    .btn-nav-profile,
+    .btn-logout {
+        padding: 0.38rem 0.65rem;
+        font-size: 0.78rem;
+    }
+
+    .netcom-navbar__subnav {
+        padding: 0 0.65rem;
     }
 
     .netcom-navbar__links {
         width: 100%;
-        gap: 0.35rem;
+        gap: 4px;
     }
 
     .netcom-nav-link {
-        padding: 0.34rem 0.58rem;
-        font-size: 0.78rem;
-    }
-
-    .netcom-navbar__user {
-        width: 100%;
-        justify-content: space-between;
-        gap: 0.45rem;
+        padding: 0.46rem 0.62rem;
+        font-size: 0.79rem;
     }
 
     .kpi-grid,
