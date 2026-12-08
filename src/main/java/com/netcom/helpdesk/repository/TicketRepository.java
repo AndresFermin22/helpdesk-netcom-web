@@ -138,4 +138,51 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
         ORDER BY t.fechaLimiteSla ASC
         """)
     List<Ticket> findActivosConSla(@Param("estadosActivos") Collection<EstadoTicket> estadosActivos);
+
+    @Query("""
+        SELECT t FROM Ticket t
+        JOIN FETCH t.solicitante sol
+        JOIN FETCH t.sede s
+        JOIN FETCH t.area a
+        LEFT JOIN FETCH t.tecnicoAsignado tec
+        LEFT JOIN FETCH t.equipo eqp
+        WHERE (:desde IS NULL OR t.fechaCreacion >= :desde)
+          AND (:hasta IS NULL OR t.fechaCreacion <= :hasta)
+          AND (:sedeId IS NULL OR s.id = :sedeId)
+        ORDER BY t.fechaCreacion DESC
+        """)
+    List<Ticket> buscarParaDashboard(
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta,
+            @Param("sedeId") Long sedeId
+    );
+
+    @Query("""
+        SELECT t FROM Ticket t
+        JOIN FETCH t.solicitante sol
+        JOIN FETCH t.sede s
+        JOIN FETCH t.area a
+        LEFT JOIN FETCH t.tecnicoAsignado tec
+        LEFT JOIN FETCH t.equipo eqp
+        WHERE (:desde IS NULL OR t.fechaCreacion >= :desde)
+          AND (:hasta IS NULL OR t.fechaCreacion <= :hasta)
+          AND (:sedeId IS NULL OR s.id = :sedeId)
+          AND (:areaId IS NULL OR a.id = :areaId)
+          AND (:estado IS NULL OR t.estado = :estado)
+          AND (:mostrarAnulados = true OR t.estado <> :estadoAnulado)
+          AND (:prioridad IS NULL OR t.prioridadAprobada = :prioridad)
+          AND (:tecnicoId IS NULL OR tec.id = :tecnicoId)
+        ORDER BY t.fechaCreacion DESC
+        """)
+    List<Ticket> buscarParaExportacion(
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta,
+            @Param("sedeId") Long sedeId,
+            @Param("areaId") Long areaId,
+            @Param("estado") EstadoTicket estado,
+            @Param("mostrarAnulados") boolean mostrarAnulados,
+            @Param("estadoAnulado") EstadoTicket estadoAnulado,
+            @Param("prioridad") PrioridadTicket prioridad,
+            @Param("tecnicoId") Long tecnicoId
+    );
 }
