@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Denegado (403) | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Control de Acceso')}"></header>
+
+    <main class="page-container page-container--narrow">
+        <section class="card">
+            <p class="error-code">403</p>
+            <div class="card__header">
+                <div>
+                    <h1 class="card__title">Acceso Denegado</h1>
+                    <p class="card__subtitle">
+                        Su rol actual no cuenta con permisos para acceder al módulo solicitado.
+                    </p>
+                </div>
+                <span class="badge badge--danger">Permiso restringido</span>
+            </div>
+
+            <div class="alert alert-warning" role="alert">
+                Si considera que requiere acceso a esta sección, comuníquese con el Administrador de TI de la Clínica Girón.
+            </div>
+
+            <div class="actions-row">
+                <a class="btn btn-primary"
+                   th:href="${navAutenticado} ? @{${navRutaInicio}} : @{/login}">
+                    Volver a mi bandeja principal
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

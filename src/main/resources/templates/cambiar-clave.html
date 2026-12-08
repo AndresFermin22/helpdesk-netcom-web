@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Definir Contraseña Personal | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Seguridad de Cuenta')}"></header>
+
+    <main class="page-container page-container--narrow">
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <h1 class="card__title">Definir Nueva Contraseña Personal</h1>
+                    <p class="card__subtitle">
+                        Política institucional de seguridad de acceso (RF-05)
+                    </p>
+                </div>
+                <span th:if="${esObligatorio}" class="badge badge--indigo">Cambio obligatorio</span>
+            </div>
+
+            <div th:if="${esObligatorio}" class="alert alert-info" role="status">
+                Debe crear una contraseña personal nueva antes de acceder a los demás módulos del portal.
+            </div>
+
+            <div th:if="${errorClave != null}" class="alert alert-danger" role="alert" th:text="${errorClave}">
+                Error de validación.
+            </div>
+
+            <p class="form-label">La nueva contraseña debe cumplir todos los criterios:</p>
+            <ul class="policy-list">
+                <li>Mínimo 8 caracteres de longitud.</li>
+                <li>Al menos una letra mayúscula (A–Z) y una minúscula (a–z).</li>
+                <li>Al menos un número (0–9).</li>
+                <li>Al menos un carácter especial (por ejemplo: <code>* # @ ! $ %</code>).</li>
+                <li>Debe ser diferente a su contraseña actual.</li>
+            </ul>
+
+            <form th:action="@{/cambiar-clave}" method="post" autocomplete="off">
+                <div class="form-group">
+                    <label class="form-label" for="nuevaClave">Nueva Contraseña</label>
+                    <div class="password-field">
+                        <input
+                            class="form-control"
+                            type="password"
+                            id="nuevaClave"
+                            name="nuevaClave"
+                            required
+                            minlength="8"
+                            autofocus>
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-target="nuevaClave">
+                            Mostrar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmarClave">Confirmar Nueva Contraseña</label>
+                    <div class="password-field">
+                        <input
+                            class="form-control"
+                            type="password"
+                            id="confirmarClave"
+                            name="confirmarClave"
+                            required
+                            minlength="8">
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-target="confirmarClave">
+                            Mostrar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Guardar Nueva Contraseña
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- Script nativo mínimo para alternar visibilidad de contraseña -->
+    <script>
+        (function () {
+            var botones = document.querySelectorAll("[data-toggle-target]");
+            botones.forEach(function (boton) {
+                boton.addEventListener("click", function () {
+                    var campo = document.getElementById(boton.getAttribute("data-toggle-target"));
+                    if (!campo) return;
+                    var mostrar = campo.type === "password";
+                    campo.type = mostrar ? "text" : "password";
+                    boton.textContent = mostrar ? "Ocultar" : "Mostrar";
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

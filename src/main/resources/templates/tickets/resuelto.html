@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Ticket Resuelto ' + ${ticket.codigoTicket} + ' | NETCOM Soporte TI'">
+        Ticket Resuelto | NETCOM Soporte TI
+    </title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Resolución de Incidente')}"></header>
+
+    <main class="auth-center-page" style="min-height: calc(100vh - 80px);">
+        <section class="auth-card auth-card--compact" aria-label="Confirmación de ticket resuelto">
+            <div class="auth-card__top-bar auth-card__top-bar--green"></div>
+
+            <div class="auth-card__body auth-card__body--centered">
+                <div class="auth-card__icon auth-card__icon--green-solid" aria-hidden="true">&#10004;</div>
+
+                <h1 class="auth-card__title">&iexcl;Ticket Resuelto!</h1>
+
+                <div class="confirmation-box">
+                    <p>
+                        El ticket <strong class="cell-code" th:text="${ticket.codigoTicket}">TK-0001</strong>
+                        ha sido marcado como <strong>RESUELTO</strong> correctamente y el colaborador
+                        <strong th:text="${ticket.solicitante.nombresApellidos}">Solicitante</strong>
+                        ha sido notificado en el portal (RF-36, RF-41).
+                    </p>
+                </div>
+
+                <div class="actions-stack">
+                    <a class="btn btn-primary btn-block" th:href="@{/ti/bandeja}">
+                        Volver a la Bandeja Global TI
+                    </a>
+                    <a class="btn-outline btn-block" th:href="@{/tickets/{id}(id=${ticket.id})}">
+                        Ver expediente completo
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Credenciales locales de base de datos (no versionar)
+src/main/resources/application-local.properties
+
+# Evidencias adjuntas subidas en entorno local (no versionar)
+uploads/

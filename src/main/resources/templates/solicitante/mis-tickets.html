@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandeja Personal de Tickets | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Portal de Solicitudes TI')}"></header>
+
+    <main class="page-container">
+        <!-- Pestañas del Solicitante (PanelBandejaTickets / PanelRegistroTicket) -->
+        <nav class="admin-tabs" aria-label="Secciones de solicitudes">
+            <a class="admin-tab admin-tab--active" th:href="@{/mis-tickets}">
+                Bandeja de Tickets
+            </a>
+            <a class="admin-tab" th:href="@{/mis-tickets/nuevo}">
+                Registrar Incidencia
+            </a>
+        </nav>
+
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Operación exitosa.
+        </div>
+
+        <div th:if="${errorOperacion != null}" class="alert alert-danger" role="alert" th:text="${errorOperacion}">
+            Error al consultar ticket.
+        </div>
+
+        <!-- Tarjetas de totalizadores personales (RF-18 / RF-24) -->
+        <section class="kpi-grid kpi-grid--compact" aria-label="Resumen de tickets personales">
+            <div class="kpi-box kpi-box--indigo">
+                <span class="kpi-box__number" th:text="${bandeja.totalSinAnulados}">0</span>
+                <span class="kpi-box__label">Tickets Totales</span>
+            </div>
+            <div class="kpi-box kpi-box--blue">
+                <span class="kpi-box__number" th:text="${bandeja.totalAbiertos}">0</span>
+                <span class="kpi-box__label">Abiertos</span>
+            </div>
+            <div class="kpi-box kpi-box--amber">
+                <span class="kpi-box__number" th:text="${bandeja.totalEnProceso}">0</span>
+                <span class="kpi-box__label">En Proceso / Pendiente</span>
+            </div>
+            <div class="kpi-box kpi-box--green">
+                <span class="kpi-box__number" th:text="${bandeja.totalResueltos}">0</span>
+                <span class="kpi-box__label">Resueltos</span>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top: 1.25rem;">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Mi Bandeja Personal de Tickets</h1>
+                    <p class="card__subtitle">
+                        Listado exclusivo de los incidentes reportados por su cuenta (RF-24).
+                    </p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/mis-tickets/nuevo}">
+                    + Nuevo Ticket
+                </a>
+            </div>
+
+            <!-- Filtros combinados (RF-24) -->
+            <form class="filter-form filter-form--tickets" th:action="@{/mis-tickets}" method="get">
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroQ">Buscar por código o asunto</label>
+                    <input
+                        class="form-control"
+                        type="text"
+                        id="filtroQ"
+                        name="q"
+                        th:value="${filtroQ}"
+                        placeholder="Ej. TK-0001 o impresora...">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroEstado">Estado</label>
+                    <select class="form-control" id="filtroEstado" name="estado">
+                        <option value="">Todos los estados</option>
+                        <option
+                            th:each="e : ${estados}"
+                            th:value="${e.name()}"
+                            th:text="${e.name() == 'EN_PROCESO'} ? 'En Proceso' : (${e.name() == 'PENDIENTE_INFORMACION'} ? 'Pendiente de Información' : (${e.name() == 'ABIERTO'} ? 'Abierto' : (${e.name() == 'RESUELTO'} ? 'Resuelto' : (${e.name() == 'REABIERTO'} ? 'Reabierto' : 'Anulado'))))"
+                            th:selected="${filtroEstado != null and filtroEstado == e}">
+                            Estado
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroPrioridad">Prioridad</label>
+                    <select class="form-control" id="filtroPrioridad" name="prioridad">
+                        <option value="">Todas las prioridades</option>
+                        <option
+                            th:each="p : ${prioridades}"
+                            th:value="${p.name()}"
+                            th:text="${p.name()}"
+                            th:selected="${filtroPrioridad != null and filtroPrioridad == p}">
+                            Prioridad
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+                    <a class="btn-outline btn-sm" th:href="@{/mis-tickets}">Limpiar</a>
+                </div>
+            </form>
+
+            <!-- Tabla de tickets personales -->
+            <div class="table-responsive">
+                <table class="netcom-table">
+                    <thead>
+                        <tr>
+                            <th>ID Ticket</th>
+                            <th>Fecha</th>
+                            <th>Asunto</th>
+                            <th>Categoría</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Límite SLA / Técnico</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(bandeja.tickets)}">
+                            <td colspan="8" class="table-empty">
+                                Aún no tiene tickets registrados con los criterios seleccionados.
+                            </td>
+                        </tr>
+                        <tr th:each="t : ${bandeja.tickets}">
+                            <td class="cell-code" th:text="${t.codigoTicket}">TK-0001</td>
+                            <td th:text="${#temporals.format(t.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">06/12/2026 01:00 PM</td>
+                            <td>
+                                <strong th:text="${t.asunto}">Asunto del incidente</strong>
+                                <div class="cell-sub">
+                                    <span th:text="${t.sede.nombre}">Sede</span> &bull;
+                                    <span th:text="${t.area.nombre}">Área</span>
+                                </div>
+                            </td>
+                            <td th:text="${t.categoria}">Hardware</td>
+                            <td>
+                                <span
+                                    class="prio-pill"
+                                    th:classappend="${t.prioridadAprobada.name() == 'CRITICA'} ? ' prio-pill--critica' : (${t.prioridadAprobada.name() == 'ALTA'} ? ' prio-pill--alta' : (${t.prioridadAprobada.name() == 'MEDIA'} ? ' prio-pill--media' : ' prio-pill--baja'))"
+                                    th:text="${t.prioridadAprobada.name()}">
+                                    MEDIA
+                                </span>
+                            </td>
+                            <td>
+                                <span
+                                    class="status-pill"
+                                    th:classappend="${t.estado.name() == 'RESUELTO'} ? ' status-pill--atendida' : (${t.estado.name() == 'ABIERTO' or t.estado.name() == 'REABIERTO'} ? ' status-pill--usada' : (${t.estado.name() == 'ANULADO'} ? ' status-pill--rechazada' : ' status-pill--pendiente'))"
+                                    th:text="${t.estado.name() == 'EN_PROCESO'} ? 'EN PROCESO' : (${t.estado.name() == 'PENDIENTE_INFORMACION'} ? 'PENDIENTE INFO' : ${t.estado.name()})">
+                                    ABIERTO
+                                </span>
+                            </td>
+                            <td>
+                                <div th:if="${t.tecnicoAsignado != null}" th:text="${t.tecnicoAsignado.nombresApellidos}">Técnico</div>
+                                <div th:if="${t.tecnicoAsignado == null}" class="cell-sub">Sin asignar</div>
+                                <div class="cell-sub" th:if="${t.fechaLimiteSla != null}">
+                                    SLA: <span th:text="${#temporals.format(t.fechaLimiteSla, 'dd/MM/yyyy hh:mm a')}">fecha</span>
+                                </div>
+                            </td>
+                            <td>
+                                <a class="btn-link-edit" th:href="@{/tickets/{id}(id=${t.id})}">
+                                    Ver detalle
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

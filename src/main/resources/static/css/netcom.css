@@ -1,0 +1,2054 @@
+/* ==========================================================================
+   NETCOM Help Desk & Inventario (Clínica Girón)
+   Hoja de estilos corporativa (RNF-23, RNF-26, RNF-46)
+   ========================================================================== */
+
+:root {
+    --netcom-bg: #F4F9FB;
+    --netcom-indigo: #2B3990;
+    --netcom-indigo-dark: #1F2B70;
+    --netcom-cyan: #0095D9;
+    --netcom-cyan-hover: #007EB8;
+    --netcom-green: #8BC53F;
+    --netcom-green-dark: #5A8720;
+    --netcom-surface: #FFFFFF;
+    --netcom-border: #DCE6EE;
+    --netcom-text: #1F2937;
+    --netcom-muted: #5B6777;
+    --netcom-danger: #C62828;
+    --netcom-danger-bg: #FDECEC;
+    --netcom-danger-border: #F5B7B1;
+    --netcom-warn: #9A6700;
+    --netcom-warn-bg: #FFF8E1;
+    --netcom-warn-border: #F3D17A;
+    --netcom-info-bg: #E8F5FC;
+    --netcom-info-border: #A9D8F0;
+    --netcom-success-bg: #F1F8E6;
+    --netcom-success-border: #C5E19C;
+    --netcom-radius: 10px;
+    --netcom-shadow: 0 10px 28px rgba(43, 57, 144, 0.10);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--netcom-bg);
+    color: var(--netcom-text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--netcom-indigo);
+    text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   Barra Superior Corporativa (fragments/navbar.html)
+   ========================================================================== */
+.netcom-navbar {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    padding: 0.75rem 1.5rem;
+    box-shadow: 0 2px 10px rgba(31, 43, 112, 0.18);
+}
+
+.netcom-navbar__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+
+.netcom-navbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.netcom-navbar__logo-box {
+    background-color: #FFFFFF;
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.netcom-navbar__logo {
+    height: 32px;
+    width: auto;
+    display: block;
+}
+
+.netcom-navbar__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.01em;
+}
+
+.netcom-navbar__subtitle {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #D2E1F5;
+}
+
+.netcom-navbar__user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.netcom-navbar__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.25;
+}
+
+.netcom-navbar__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.netcom-navbar__role {
+    display: inline-block;
+    margin-top: 0.15rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #EAF4FF;
+}
+
+.netcom-logout-form {
+    margin: 0;
+}
+
+.btn-logout {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 0.48rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-logout:hover,
+.btn-logout:focus-visible {
+    background-color: rgba(255, 255, 255, 0.26);
+    border-color: #FFFFFF;
+    outline: none;
+}
+
+/* ==========================================================================
+   Pantalla de Inicio de Sesión (login.html)
+   ========================================================================== */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 860px;
+    background-color: var(--netcom-surface);
+    border: 1px solid var(--netcom-border);
+    border-radius: var(--netcom-radius);
+    box-shadow: var(--netcom-shadow);
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.05fr);
+    overflow: hidden;
+}
+
+.login-card__brand {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.15rem;
+}
+
+.login-card__logo-wrap {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    max-width: 100%;
+}
+
+.login-card__logo {
+    max-width: 220px;
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.login-card__brand-title {
+    margin: 0.25rem 0 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+}
+
+.login-card__brand-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #D2E1F5;
+    line-height: 1.55;
+}
+
+.login-card__clinic-tag {
+    margin-top: 0.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.82rem;
+    color: #BFD6F2;
+}
+
+.login-card__form-panel {
+    padding: 2.25rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-card__heading {
+    margin: 0 0 0.35rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+    text-align: center;
+}
+
+.login-card__subheading {
+    margin: 0 0 1.4rem;
+    font-size: 0.88rem;
+    color: var(--netcom-muted);
+    text-align: center;
+}
+
+/* ==========================================================================
+   Formularios, Controles y Botones
+   ========================================================================== */
+.form-group {
+    margin-bottom: 1.05rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.38rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--netcom-text);
+    background-color: #FFFFFF;
+    border: 1px solid #C9D5E0;
+    border-radius: 6px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--netcom-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 149, 217, 0.18);
+}
+
+.password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-field .form-control {
+    padding-right: 5.5rem;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 0.45rem;
+    background: transparent;
+    border: none;
+    color: var(--netcom-indigo);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.55rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.password-toggle-btn:hover,
+.password-toggle-btn:focus-visible {
+    background-color: #EEF3FA;
+    outline: none;
+}
+
+.form-options-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0.3rem 0 1.25rem;
+    font-size: 0.85rem;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--netcom-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--netcom-cyan);
+    cursor: pointer;
+}
+
+.link-recuperar {
+    font-weight: 600;
+    color: var(--netcom-indigo);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.72rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(0, 149, 217, 0.35);
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    background-color: var(--netcom-cyan);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background-color: var(--netcom-cyan-hover);
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+.btn-secondary:hover {
+    background-color: var(--netcom-indigo-dark);
+    text-decoration: none;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* ==========================================================================
+   Alertas
+   ========================================================================== */
+.alert {
+    padding: 0.78rem 0.95rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 0.88rem;
+    margin-bottom: 1.1rem;
+    line-height: 1.45;
+}
+
+.alert-danger {
+    background-color: var(--netcom-danger-bg);
+    border-color: var(--netcom-danger-border);
+    color: var(--netcom-danger);
+}
+
+.alert-warning {
+    background-color: var(--netcom-warn-bg);
+    border-color: var(--netcom-warn-border);
+    color: var(--netcom-warn);
+}
+
+.alert-info {
+    background-color: var(--netcom-info-bg);
+    border-color: var(--netcom-info-border);
+    color: var(--netcom-indigo);
+}
+
+.alert-success {
+    background-color: var(--netcom-success-bg);
+    border-color: var(--netcom-success-border);
+    color: var(--netcom-green-dark);
+}
+
+/* ==========================================================================
+   Contenedor Principal, Tarjetas y Listados de Módulos (Vistas Puente / 403)
+   ========================================================================== */
+.page-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 2.5rem;
+}
+
+.page-container--narrow {
+    max-width: 620px;
+}
+
+.card {
+    background-color: var(--netcom-surface);
+    border: 1px solid var(--netcom-border);
+    border-radius: var(--netcom-radius);
+    box-shadow: 0 4px 16px rgba(43, 57, 144, 0.06);
+    padding: 1.75rem;
+}
+
+.card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--netcom-border);
+}
+
+.card__title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.card__subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: var(--netcom-muted);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.badge--active {
+    background-color: var(--netcom-success-bg);
+    color: var(--netcom-green-dark);
+    border: 1px solid var(--netcom-green);
+}
+
+.badge--indigo {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.badge--danger {
+    background-color: var(--netcom-danger-bg);
+    color: var(--netcom-danger);
+    border: 1px solid var(--netcom-danger-border);
+}
+
+.modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.module-item {
+    background-color: var(--netcom-bg);
+    border: 1px solid var(--netcom-border);
+    border-left: 4px solid var(--netcom-cyan);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+}
+
+.module-item--admin {
+    border-left-color: var(--netcom-indigo);
+}
+
+.module-item--positive {
+    border-left-color: var(--netcom-green);
+}
+
+.module-item__title {
+    margin: 0 0 0.3rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.module-item__desc {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--netcom-muted);
+}
+
+.policy-list {
+    margin: 0.5rem 0 1.25rem;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+    color: var(--netcom-muted);
+}
+
+.policy-list li {
+    margin-bottom: 0.25rem;
+}
+
+.error-code {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--netcom-indigo);
+    line-height: 1;
+    margin: 0 0 0.5rem;
+}
+
+.actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* ==========================================================================
+   Responsividad y compatibilidad con Zoom 125% - 150% (RNF-26, RNF-46)
+   ========================================================================== */
+@media (max-width: 780px) {
+    .login-card {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .login-card__brand {
+        padding: 1.75rem 1.5rem;
+    }
+
+    .login-card__form-panel {
+        padding: 1.75rem 1.5rem;
+    }
+
+    .netcom-navbar__identity {
+        align-items: flex-start;
+    }
+}
+
+
+/* ==========================================================================
+   Navegación TI en Barra Superior y Enlaces Secundarios
+   ========================================================================== */
+.netcom-navbar__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.netcom-nav-link {
+    color: #EAF4FF;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.42rem 0.85rem;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.netcom-nav-link:hover,
+.netcom-nav-link:focus-visible {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    text-decoration: none;
+    outline: none;
+}
+
+.module-item__action {
+    margin: 0.65rem 0 0;
+    font-size: 0.86rem;
+}
+
+.login-secondary-link {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--netcom-border);
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--netcom-muted);
+}
+
+/* ==========================================================================
+   Pantallas Centradas de Recuperación (RF-09, RF-11)
+   ========================================================================== */
+.auth-center-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 470px;
+    background-color: var(--netcom-surface);
+    border: 1px solid var(--netcom-border);
+    border-radius: var(--netcom-radius);
+    box-shadow: var(--netcom-shadow);
+    overflow: hidden;
+}
+
+.auth-card--compact {
+    max-width: 440px;
+}
+
+.auth-card--wide {
+    max-width: 520px;
+}
+
+.auth-card__top-bar {
+    height: 8px;
+    width: 100%;
+}
+
+.auth-card__top-bar--indigo {
+    background-color: var(--netcom-indigo);
+}
+
+.auth-card__top-bar--green {
+    background-color: var(--netcom-green);
+}
+
+.auth-card__body {
+    padding: 1.9rem 2rem 2rem;
+}
+
+.auth-card__body--centered {
+    text-align: center;
+}
+
+.auth-card__icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 0.9rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.auth-card__icon--indigo {
+    background-color: #DCE4FF;
+    color: var(--netcom-indigo);
+    border: 1px solid #BCCBFF;
+}
+
+.auth-card__icon--green {
+    background-color: #DCFCE7;
+    color: #16A34A;
+    border: 1px solid #BBF7D0;
+}
+
+.auth-card__title {
+    margin: 0 0 0.45rem;
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+    text-align: center;
+}
+
+.auth-card__subtitle {
+    margin: 0 0 1.35rem;
+    font-size: 0.88rem;
+    color: var(--netcom-muted);
+    text-align: center;
+    line-height: 1.5;
+}
+
+.auth-card__footer {
+    margin-top: 1.25rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--netcom-border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    font-size: 0.85rem;
+}
+
+.auth-card__divider {
+    color: #B4C0CC;
+}
+
+.link-muted {
+    color: var(--netcom-muted);
+    font-weight: 600;
+}
+
+.confirmation-box {
+    background-color: #F8FAFC;
+    border: 1px solid #E5ECF3;
+    border-radius: 8px;
+    padding: 1.1rem 1.15rem;
+    margin: 1rem 0 1.35rem;
+    font-size: 0.9rem;
+    color: var(--netcom-muted);
+    line-height: 1.55;
+}
+
+.confirmation-box p {
+    margin: 0 0 0.7rem;
+}
+
+.confirmation-box p:last-child {
+    margin-bottom: 0;
+}
+
+.confirmation-box__strong {
+    color: #334155;
+    font-weight: 600;
+}
+
+.actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.form-control--mono {
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Tabla Corporativa de Recuperaciones y Botones (RF-10, RF-11)
+   ========================================================================== */
+.temp-code-banner {
+    background-color: var(--netcom-success-bg);
+    border: 1px solid var(--netcom-green);
+    border-left: 5px solid var(--netcom-green);
+    border-radius: var(--netcom-radius);
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.temp-code-banner__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.temp-code-banner__title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.temp-code-banner__meta {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--netcom-text);
+}
+
+.temp-code-banner__code-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px dashed var(--netcom-green);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.temp-code-banner__label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+}
+
+.temp-code-banner__code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--netcom-indigo);
+}
+
+.temp-code-banner__note {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--netcom-muted);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+}
+
+.netcom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    background-color: #FFFFFF;
+}
+
+.netcom-table thead th {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.netcom-table tbody td {
+    padding: 0.78rem 0.85rem;
+    border-top: 1px solid #ECF1F6;
+    vertical-align: middle;
+    color: var(--netcom-text);
+}
+
+.netcom-table tbody tr:hover {
+    background-color: #F7FBFE;
+}
+
+.cell-code {
+    font-weight: 700;
+    color: var(--netcom-indigo);
+    white-space: nowrap;
+}
+
+.cell-sub {
+    font-size: 0.78rem;
+    color: var(--netcom-muted);
+    margin-top: 0.12rem;
+}
+
+.table-empty {
+    text-align: center;
+    padding: 2rem 1rem !important;
+    color: var(--netcom-muted) !important;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pill--pendiente {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.status-pill--atendida {
+    background-color: #DCFCE7;
+    color: #16A34A;
+}
+
+.status-pill--rechazada {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.status-pill--usada {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.status-pill--expirada {
+    background-color: #EDF2F7;
+    color: #4A5568;
+}
+
+.table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.table-actions form {
+    margin: 0;
+}
+
+.btn-approve {
+    background-color: var(--netcom-green);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.btn-approve:hover,
+.btn-approve:focus-visible {
+    background-color: #76AD2E;
+    outline: none;
+}
+
+.btn-reject {
+    background-color: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 0.43rem 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.btn-reject:hover,
+.btn-reject:focus-visible {
+    background-color: #FECACA;
+    outline: none;
+}
+
+
+/* ==========================================================================
+   Botón Mi Perfil en Navbar y Pestañas Internas de Administración
+   ========================================================================== */
+.btn-nav-profile {
+    background-color: rgba(0, 149, 217, 0.25);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-nav-profile:hover,
+.btn-nav-profile:focus-visible {
+    background-color: var(--netcom-cyan);
+    border-color: var(--netcom-cyan);
+    color: #FFFFFF;
+    text-decoration: none;
+    outline: none;
+}
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 2px solid var(--netcom-border);
+}
+
+.admin-tab {
+    padding: 0.65rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    text-decoration: none;
+    border-radius: 6px 6px 0 0;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-tab:hover {
+    color: var(--netcom-indigo);
+    background-color: rgba(43, 57, 144, 0.05);
+    text-decoration: none;
+}
+
+.admin-tab--active {
+    color: var(--netcom-cyan);
+    border-bottom-color: var(--netcom-cyan);
+    background-color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Barra de Filtros y Acciones del Directorio de Usuarios (RF-12)
+   ========================================================================== */
+.toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.8fr) repeat(3, minmax(150px, 1fr)) auto;
+    gap: 0.65rem;
+    align-items: end;
+    background-color: var(--netcom-bg);
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.15rem;
+}
+
+.filter-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.filter-form__label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+}
+
+.filter-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.btn-outline {
+    background-color: #FFFFFF;
+    color: var(--netcom-text);
+    border: 1px solid #C9D5E0;
+    border-radius: 6px;
+    padding: 0.62rem 0.95rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-outline:hover {
+    background-color: #F1F5F9;
+    text-decoration: none;
+}
+
+.btn-sm {
+    padding: 0.42rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}
+
+.btn-link-edit {
+    background-color: #E8F5FC;
+    color: #007EB8;
+    border: 1px solid #B7E0F5;
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-link-edit:hover {
+    background-color: #D2ECFA;
+    text-decoration: none;
+}
+
+.btn-danger-solid {
+    background-color: #E53935;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 0.72rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-danger-solid:hover {
+    background-color: #C62828;
+}
+
+.btn-danger-solid:disabled {
+    background-color: #E5989B;
+    cursor: not-allowed;
+}
+
+.role-pill {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.role-pill--admin {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.role-pill--soporte {
+    background-color: #E8F5FC;
+    color: #007EB8;
+}
+
+.role-pill--solicitante {
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+/* ==========================================================================
+   Formulario 2x5 de Creación y Edición de Usuario (RF-13 a RF-16)
+   ========================================================================== */
+.form-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+    gap: 1rem 1.35rem;
+}
+
+.field-error {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--netcom-danger);
+}
+
+.form-control--error {
+    border-color: var(--netcom-danger);
+}
+
+.form-hint {
+    display: block;
+    margin-top: 0.28rem;
+    font-size: 0.78rem;
+    color: var(--netcom-muted);
+}
+
+.info-inline-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.83rem;
+    color: var(--netcom-muted);
+    line-height: 1.45;
+}
+
+.form-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+/* ==========================================================================
+   Confirmación de Baja Controlada (RF-17)
+   ========================================================================== */
+.baja-summary {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+    margin: 1rem 0 1.15rem;
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.baja-summary__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid #EEF2F6;
+}
+
+.baja-summary__row:last-child {
+    border-bottom: none;
+}
+
+.baja-summary__label {
+    color: var(--netcom-muted);
+    font-weight: 600;
+}
+
+.baja-summary__value {
+    color: var(--netcom-text);
+    font-weight: 700;
+}
+
+.auth-card__icon--danger {
+    background-color: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+
+/* ==========================================================================
+   Perfil Institucional y Tarjetas KPI (RF-18)
+   ========================================================================== */
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(300px, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 0.9rem;
+    border-radius: 50%;
+    background-color: #E0F2FE;
+    border: 2px solid var(--netcom-cyan);
+    color: var(--netcom-indigo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    font-weight: 800;
+}
+
+.profile-card__header {
+    text-align: center;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--netcom-border);
+}
+
+.profile-card__name {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.profile-card__cargo {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    color: var(--netcom-muted);
+}
+
+.profile-field {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.profile-field:last-child {
+    border-bottom: none;
+}
+
+.profile-field__label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.profile-field__value {
+    display: block;
+    margin-top: 0.12rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--netcom-text);
+    word-break: break-word;
+}
+
+.profile-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.95rem;
+    margin-top: 1rem;
+}
+
+.kpi-box {
+    border-radius: 8px;
+    padding: 1.1rem 0.9rem;
+    text-align: center;
+    border: 1px solid transparent;
+}
+
+.kpi-box--blue {
+    background-color: #EFF6FF;
+    border-color: #DBEAFE;
+    color: var(--netcom-indigo);
+}
+
+.kpi-box--amber {
+    background-color: #FEFCE8;
+    border-color: #FEF08A;
+    color: #B45309;
+}
+
+.kpi-box--green {
+    background-color: #F0FDF4;
+    border-color: #DCFCE7;
+    color: #16A34A;
+}
+
+.kpi-box--indigo {
+    background-color: #EEF2FF;
+    border-color: #C7D2FE;
+    color: var(--netcom-indigo);
+}
+
+.kpi-box__number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.kpi-box__label {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 960px) {
+    .filter-form {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .form-grid-2col,
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   Módulos 3 y 4: Tickets, Prioridades, Duplicados y Evidencias (RF-19 a RF-24)
+   ========================================================================== */
+.kpi-grid--compact {
+    margin-top: 0;
+}
+
+.filter-form--tickets {
+    grid-template-columns: minmax(220px, 1.8fr) repeat(2, minmax(160px, 1fr)) auto;
+}
+
+.readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+}
+
+.readonly-field {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+}
+
+.readonly-field__label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.readonly-field__value {
+    display: block;
+    margin-top: 0.18rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--netcom-text);
+    word-break: break-word;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 115px;
+    line-height: 1.5;
+}
+
+.prio-pill {
+    display: inline-block;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.prio-pill--critica {
+    background-color: #B91C1C;
+    color: #FFFFFF;
+}
+
+.prio-pill--alta {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.prio-pill--media {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.prio-pill--baja {
+    background-color: #E0F2FE;
+    color: #0369A1;
+}
+
+.duplicate-alert {
+    background-color: var(--netcom-warn-bg);
+    border: 1px solid var(--netcom-warn-border);
+    border-left: 5px solid #D97706;
+    border-radius: var(--netcom-radius);
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 1.25rem;
+}
+
+.duplicate-alert__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.duplicate-alert__title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #92400E;
+}
+
+.duplicate-alert__desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    color: #78350F;
+}
+
+.duplicate-alert__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #92400E;
+}
+
+.duplicate-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.duplicate-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid #F3D17A;
+    border-radius: 6px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.87rem;
+}
+
+.ticket-code-box {
+    background-color: #F8FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 8px;
+    padding: 1.15rem 1rem;
+    margin: 1rem 0 1.25rem;
+    text-align: center;
+}
+
+.ticket-code-box__label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+
+.ticket-code-box__value {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--netcom-cyan);
+    letter-spacing: 0.04em;
+}
+
+.ticket-desc-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.ticket-desc-box__text {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--netcom-text);
+    white-space: pre-line;
+}
+
+.ticket-evidencias-box {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.evidencia-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.evidencia-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid var(--netcom-border);
+    border-radius: 6px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 960px) {
+    .filter-form--tickets {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .filter-form--tickets {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   Bloque 5B: Notificaciones en Navbar, Bandeja Global TI, Semáforo SLA y Detalle
+   ========================================================================== */
+.btn-nav-notif {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+    padding: 0.42rem 0.75rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-nav-notif:hover,
+.btn-nav-notif:focus-visible {
+    background-color: rgba(255, 255, 255, 0.24);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+    text-decoration: none;
+    outline: none;
+}
+
+.btn-nav-notif--unread {
+    border-color: var(--netcom-green);
+    background-color: rgba(139, 197, 63, 0.22);
+}
+
+.notif-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.notif-badge--alert {
+    background-color: #EF4444;
+    color: #FFFFFF;
+}
+
+.kpi-grid--global {
+    margin-top: 0;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+
+.kpi-box--danger {
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+    color: #B91C1C;
+}
+
+.kpi-box--sla {
+    background-color: #FFF7ED;
+    border-color: #FED7AA;
+    color: #C2410C;
+}
+
+.filter-form--global {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+}
+
+.filter-form__field--wide {
+    grid-column: span 2;
+}
+
+.filter-form__checks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.1rem;
+    padding-bottom: 0.35rem;
+}
+
+.sla-pill {
+    display: inline-block;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sla-pill--ok {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.sla-pill--riesgo {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.sla-pill--vencido {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+}
+
+.sla-pill--neutro {
+    background-color: #EDF2F7;
+    color: #475569;
+}
+
+.breadcrumb-bar {
+    margin-bottom: 0.85rem;
+    font-size: 0.88rem;
+}
+
+.ticket-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+}
+
+.ticket-main-col,
+.ticket-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
+}
+
+.ticket-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--netcom-border);
+}
+
+.ticket-header__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.ticket-header__code {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--netcom-indigo);
+}
+
+.ticket-header__subject {
+    margin: 0 0 0.35rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--netcom-text);
+    line-height: 1.35;
+}
+
+.ticket-header__meta {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--netcom-muted);
+}
+
+.ticket-section {
+    margin-top: 1.15rem;
+}
+
+.ticket-section__title {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--netcom-indigo);
+}
+
+.solution-box {
+    background-color: var(--netcom-success-bg);
+    border: 1px solid var(--netcom-green);
+    border-left: 4px solid var(--netcom-green);
+    border-radius: 8px;
+    padding: 0.95rem 1.1rem;
+}
+
+.inline-upload-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-top: 0.75rem;
+}
+
+.inline-upload-form input[type="file"] {
+    flex: 1 1 220px;
+}
+
+.comments-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.comment-card {
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-left: 4px solid var(--netcom-cyan);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+}
+
+.comment-card--internal {
+    background-color: #FFFBEB;
+    border-color: #FDE68A;
+    border-left-color: #D97706;
+}
+
+.comment-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.86rem;
+}
+
+.comment-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.comment-card__body {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--netcom-text);
+    white-space: pre-line;
+}
+
+.note-tag {
+    display: inline-block;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.note-tag--internal {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+}
+
+.note-tag--public {
+    background-color: #E8F5FC;
+    color: #007EB8;
+}
+
+.comment-form {
+    padding-top: 1rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.checkbox-label--internal {
+    color: #92400E;
+    font-weight: 700;
+}
+
+.reopen-card {
+    border-left: 4px solid #D97706;
+}
+
+.btn-warning-solid {
+    background-color: #D97706;
+    color: #FFFFFF;
+}
+
+.btn-warning-solid:hover {
+    background-color: #B45309;
+}
+
+.ti-panel {
+    border-top: 4px solid var(--netcom-indigo);
+}
+
+.ti-action-block {
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.ti-action-block:first-of-type {
+    padding-top: 0;
+    border-top: none;
+}
+
+.ti-action-block__title {
+    margin: 0 0 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--netcom-indigo);
+}
+
+.ti-mini-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.auth-card__icon--green-solid {
+    background-color: var(--netcom-green);
+    color: #FFFFFF;
+    border: 4px solid #ECFCCB;
+    border-radius: 50%;
+}
+
+.notif-empty {
+    text-align: center;
+    padding: 2.2rem 1rem;
+    color: var(--netcom-muted);
+    font-size: 0.92rem;
+}
+
+.notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.notif-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    background-color: #FFFFFF;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.95rem 1.1rem;
+}
+
+.notif-item--unread {
+    background-color: #F4FAFE;
+    border-color: #B7E0F5;
+    border-left: 4px solid var(--netcom-cyan);
+}
+
+.notif-item__content {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.notif-item__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.notif-item__message {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--netcom-text);
+}
+
+.notif-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.notif-type-tag {
+    display: inline-block;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.notif-type-tag--info {
+    background-color: #E9EDF8;
+    color: var(--netcom-indigo);
+}
+
+.notif-type-tag--warn {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.notif-type-tag--danger {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+@media (max-width: 980px) {
+    .ticket-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-form__field--wide {
+        grid-column: span 1;
+    }
+}

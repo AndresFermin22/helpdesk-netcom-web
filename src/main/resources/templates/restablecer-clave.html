@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer Contraseña | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <main class="auth-center-page">
+        <section class="auth-card auth-card--wide" aria-label="Restablecimiento de contraseña con código temporal">
+            <div class="auth-card__top-bar auth-card__top-bar--indigo"></div>
+
+            <div class="auth-card__body">
+                <div class="auth-card__icon auth-card__icon--indigo" aria-hidden="true">&#128274;</div>
+
+                <h1 class="auth-card__title">Restablecer Contraseña</h1>
+                <p class="auth-card__subtitle">
+                    Ingrese su usuario de red, el código temporal de un solo uso entregado por Soporte TI y defina su nueva contraseña personal (RF-11).
+                </p>
+
+                <div th:if="${errorRestablecer != null}" class="alert alert-danger" role="alert" th:text="${errorRestablecer}">
+                    Error al restablecer contraseña.
+                </div>
+
+                <ul class="policy-list">
+                    <li>Mínimo 8 caracteres, incluyendo mayúscula, minúscula, número y carácter especial.</li>
+                    <li>El código temporal tiene vigencia de 30 minutos y es de un solo uso.</li>
+                </ul>
+
+                <form th:action="@{/restablecer-clave}" method="post" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label" for="usuarioRed">Usuario de Red Institucional *</label>
+                        <input
+                            class="form-control"
+                            type="text"
+                            id="usuarioRed"
+                            name="usuarioRed"
+                            th:value="${usuarioRed}"
+                            placeholder="Ej. f.lopez"
+                            required
+                            autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="codigoTemporal">Código Temporal de Activación *</label>
+                        <input
+                            class="form-control form-control--mono"
+                            type="text"
+                            id="codigoTemporal"
+                            name="codigoTemporal"
+                            placeholder="Ej. A7K9M2PX"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="nuevaClave">Nueva Contraseña Personal *</label>
+                        <div class="password-field">
+                            <input
+                                class="form-control"
+                                type="password"
+                                id="nuevaClave"
+                                name="nuevaClave"
+                                required
+                                minlength="8">
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                data-toggle-target="nuevaClave">
+                                Mostrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirmarClave">Confirmar Nueva Contraseña *</label>
+                        <div class="password-field">
+                            <input
+                                class="form-control"
+                                type="password"
+                                id="confirmarClave"
+                                name="confirmarClave"
+                                required
+                                minlength="8">
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                data-toggle-target="confirmarClave">
+                                Mostrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Restablecer Contraseña
+                    </button>
+                </form>
+
+                <div class="auth-card__footer">
+                    <a class="link-muted" th:href="@{/login}">&larr; Volver al Inicio de Sesión</a>
+                    <span class="auth-card__divider">&bull;</span>
+                    <a class="link-recuperar" th:href="@{/recuperar-acceso}">Solicitar nuevo código</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Script nativo mínimo para alternar visibilidad de contraseña -->
+    <script>
+        (function () {
+            var botones = document.querySelectorAll("[data-toggle-target]");
+            botones.forEach(function (boton) {
+                boton.addEventListener("click", function () {
+                    var campo = document.getElementById(boton.getAttribute("data-toggle-target"));
+                    if (!campo) return;
+                    var mostrar = campo.type === "password";
+                    campo.type = mostrar ? "text" : "password";
+                    boton.textContent = mostrar ? "Ocultar" : "Mostrar";
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

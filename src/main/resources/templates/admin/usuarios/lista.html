@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Usuarios | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
+
+    <main class="page-container">
+        <!-- Pestañas internas de Administración (RF-10, RF-12) -->
+        <nav class="admin-tabs" aria-label="Secciones de administración de usuarios">
+            <a class="admin-tab admin-tab--active" th:href="@{/admin/usuarios}">
+                Directorio de Colaboradores
+            </a>
+            <a class="admin-tab" th:href="@{/admin/recuperaciones}">
+                Solicitudes de Recuperación (<span th:text="${totalPendientesRecuperacion}">0</span>)
+            </a>
+        </nav>
+
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Operación realizada correctamente.
+        </div>
+
+        <div th:if="${errorOperacion != null}" class="alert alert-danger" role="alert" th:text="${errorOperacion}">
+            Error al ejecutar la operación.
+        </div>
+
+        <section class="card">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Directorio General de Colaboradores</h1>
+                    <p class="card__subtitle">
+                        Administración de cuentas, roles y estados de acceso institucional (RF-12 a RF-17).
+                    </p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/admin/usuarios/nuevo}">
+                    + Nuevo Usuario
+                </a>
+            </div>
+
+            <!-- Barra de filtros combinados (RF-12) -->
+            <form class="filter-form" th:action="@{/admin/usuarios}" method="get">
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroQ">Buscar colaborador</label>
+                    <input
+                        class="form-control"
+                        type="text"
+                        id="filtroQ"
+                        name="q"
+                        th:value="${filtroQ}"
+                        placeholder="Nombre, cédula, usuario o correo...">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSedeId">Sede</label>
+                    <select class="form-control" id="filtroSedeId" name="sedeId">
+                        <option value="">Todas las sedes</option>
+                        <option
+                            th:each="sede : ${sedes}"
+                            th:value="${sede.id}"
+                            th:text="${sede.nombre}"
+                            th:selected="${filtroSedeId != null and filtroSedeId == sede.id}">
+                            Sede
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroRol">Rol</label>
+                    <select class="form-control" id="filtroRol" name="rol">
+                        <option value="">Todos los roles</option>
+                        <option
+                            th:each="r : ${roles}"
+                            th:value="${r.name()}"
+                            th:text="${r.name() == 'ADMINISTRADOR_TI'} ? 'Administrador de TI' : (${r.name() == 'INGENIERO_SOPORTE'} ? 'Ingeniero de Soporte' : 'Usuario Solicitante')"
+                            th:selected="${filtroRol != null and filtroRol == r}">
+                            Rol
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroEstado">Estado</label>
+                    <select class="form-control" id="filtroEstado" name="estado">
+                        <option value="">Todos</option>
+                        <option
+                            th:each="e : ${estados}"
+                            th:value="${e.name()}"
+                            th:text="${e.name() == 'ACTIVO'} ? 'Activo' : 'Inactivo'"
+                            th:selected="${filtroEstado != null and filtroEstado == e}">
+                            Estado
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+                    <a class="btn-outline btn-sm" th:href="@{/admin/usuarios}">Limpiar</a>
+                </div>
+            </form>
+
+            <!-- Tabla de colaboradores -->
+            <div class="table-responsive">
+                <table class="netcom-table">
+                    <thead>
+                        <tr>
+                            <th>Cédula</th>
+                            <th>Nombre Completo</th>
+                            <th>Usuario Red</th>
+                            <th>Sede / Área / Cargo</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(usuarios)}">
+                            <td colspan="7" class="table-empty">
+                                No se encontraron colaboradores con los filtros seleccionados.
+                            </td>
+                        </tr>
+                        <tr th:each="u : ${usuarios}">
+                            <td class="cell-code" th:text="${u.cedula}">1098765432</td>
+                            <td>
+                                <strong th:text="${u.nombresApellidos}">Nombre Completo</strong>
+                                <div class="cell-sub" th:text="${u.correoInstitucional}">correo@clinicagiron.gov.co</div>
+                            </td>
+                            <td><code th:text="${u.usuarioRed}">f.lopez</code></td>
+                            <td>
+                                <strong th:text="${u.cargo}">Cargo</strong>
+                                <div class="cell-sub">
+                                    <span th:text="${u.sede != null ? u.sede.nombre : 'Sin sede'}">Sede</span>
+                                    &bull;
+                                    <span th:text="${u.area != null ? u.area.nombre : 'Sin área'}">Área</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span
+                                    class="role-pill"
+                                    th:classappend="${u.rol.name() == 'ADMINISTRADOR_TI'} ? ' role-pill--admin' : (${u.rol.name() == 'INGENIERO_SOPORTE'} ? ' role-pill--soporte' : ' role-pill--solicitante')"
+                                    th:text="${u.rol.name() == 'ADMINISTRADOR_TI'} ? 'Administrador de TI' : (${u.rol.name() == 'INGENIERO_SOPORTE'} ? 'Ingeniero de Soporte' : 'Usuario Solicitante')">
+                                    Rol
+                                </span>
+                            </td>
+                            <td>
+                                <span
+                                    class="status-pill"
+                                    th:classappend="${u.estado.name() == 'ACTIVO'} ? ' status-pill--atendida' : ' status-pill--rechazada'"
+                                    th:text="${u.estado.name() == 'ACTIVO'} ? 'Activo' : 'Inactivo'">
+                                    Activo
+                                </span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn-link-edit" th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">
+                                        Editar
+                                    </a>
+
+                                    <a th:if="${u.estado.name() == 'ACTIVO'}"
+                                       class="btn-reject"
+                                       th:href="@{/admin/usuarios/{id}/baja(id=${u.id})}">
+                                        Dar de baja
+                                    </a>
+
+                                    <form th:if="${u.estado.name() == 'INACTIVO'}"
+                                          th:action="@{/admin/usuarios/{id}/reactivar(id=${u.id})}"
+                                          method="post">
+                                        <button type="submit" class="btn-approve">
+                                            Reactivar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

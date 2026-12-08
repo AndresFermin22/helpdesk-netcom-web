@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud Enviada | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <main class="auth-center-page">
+        <section class="auth-card auth-card--compact" aria-label="Confirmación de solicitud enviada">
+            <div class="auth-card__top-bar auth-card__top-bar--green"></div>
+
+            <div class="auth-card__body auth-card__body--centered">
+                <div class="auth-card__icon auth-card__icon--green" aria-hidden="true">&#10004;</div>
+
+                <h1 class="auth-card__title">&iexcl;Solicitud Enviada!</h1>
+
+                <div class="confirmation-box">
+                    <p>
+                        Su solicitud de restablecimiento de acceso ha sido recibida por el sistema.
+                    </p>
+                    <p class="confirmation-box__strong">
+                        Si los datos ingresados coinciden con una cuenta institucional activa, el área de Soporte TI validará su solicitud y le entregará un código temporal de un solo uso con vigencia de 30 minutos.
+                    </p>
+                </div>
+
+                <div class="actions-stack">
+                    <a class="btn btn-primary btn-block" th:href="@{/restablecer-clave}">
+                        Tengo mi código temporal &rarr; Restablecer clave
+                    </a>
+                    <a class="btn btn-secondary btn-block" th:href="@{/login}">
+                        &larr; Volver al Inicio de Sesión
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

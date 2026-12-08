@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <header class="netcom-navbar" th:fragment="navbar(tituloBarra)">
+        <div class="netcom-navbar__inner">
+            <div class="netcom-navbar__brand">
+                <a class="netcom-navbar__logo-box" th:href="${navAutenticado} ? @{${navRutaInicio}} : @{/login}">
+                    <img class="netcom-navbar__logo" th:src="@{/img/logo-netcom.png}" alt="Logo NETCOM">
+                </a>
+                <div>
+                    <p class="netcom-navbar__title" th:text="${tituloBarra}">Portal de Soporte TI</p>
+                    <p class="netcom-navbar__subtitle">NETCOM Help Desk &amp; Inventario &bull; Clínica Girón</p>
+                </div>
+            </div>
+
+            <!-- Navegación para personal TI (RF-07 y RF-08) -->
+            <nav class="netcom-navbar__links" aria-label="Navegación TI" th:if="${navAutenticado and navEsPersonalTi}">
+                <a class="netcom-nav-link" th:href="@{/ti/bandeja}">Bandeja TI</a>
+                <a class="netcom-nav-link" th:href="@{/admin/recuperaciones}">Recuperaciones</a>
+                <a class="netcom-nav-link" th:if="${navEsAdminTi}" th:href="@{/admin/usuarios}">Administración de Usuarios</a>
+            </nav>
+
+            <!-- Navegación para Usuario Solicitante (RF-06) -->
+            <nav class="netcom-navbar__links" aria-label="Navegación solicitante" th:if="${navAutenticado and navEsSolicitante}">
+                <a class="netcom-nav-link" th:href="@{/mis-tickets}">Mis Tickets</a>
+                <a class="netcom-nav-link" th:href="@{/mis-tickets/nuevo}">Nuevo Ticket</a>
+            </nav>
+
+            <div class="netcom-navbar__user" th:if="${navAutenticado}">
+                <a class="btn-nav-notif"
+                   th:classappend="${notificacionesNoLeidas != null and notificacionesNoLeidas > 0} ? ' btn-nav-notif--unread' : ''"
+                   th:href="@{/notificaciones}"
+                   aria-label="Notificaciones">
+                    <span>Notificaciones</span>
+                    <span class="notif-badge"
+                          th:classappend="${notificacionesNoLeidas != null and notificacionesNoLeidas > 0} ? ' notif-badge--alert' : ''"
+                          th:text="${notificacionesNoLeidas != null ? notificacionesNoLeidas : 0}">
+                        0
+                    </span>
+                </a>
+
+                <div class="netcom-navbar__identity">
+                    <span class="netcom-navbar__name" th:text="${navNombreUsuario}">Usuario</span>
+                    <span class="netcom-navbar__role" th:text="${navRolEtiqueta}">Rol</span>
+                </div>
+
+                <a class="btn-nav-profile" th:href="@{/perfil}">Mi Perfil</a>
+
+                <form class="netcom-logout-form" th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout">Cerrar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </header>
+</body>
+</html>

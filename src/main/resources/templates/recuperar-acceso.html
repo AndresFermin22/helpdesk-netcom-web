@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Acceso | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <main class="auth-center-page">
+        <section class="auth-card" aria-label="Solicitud de recuperación de acceso">
+            <div class="auth-card__top-bar auth-card__top-bar--indigo"></div>
+
+            <div class="auth-card__body">
+                <div class="auth-card__icon auth-card__icon--indigo" aria-hidden="true">&#128273;</div>
+
+                <h1 class="auth-card__title">Recuperar Acceso</h1>
+                <p class="auth-card__subtitle">
+                    Valide su identidad institucional (RF-09). Se enviará una solicitud al equipo de TI para generar un código temporal.
+                </p>
+
+                <div th:if="${errorSolicitud != null}" class="alert alert-warning" role="alert" th:text="${errorSolicitud}">
+                    Error de validación.
+                </div>
+
+                <form th:action="@{/recuperar-acceso}" method="post" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label" for="usuarioRed">Usuario de Red Institucional *</label>
+                        <input
+                            class="form-control"
+                            type="text"
+                            id="usuarioRed"
+                            name="usuarioRed"
+                            th:value="${usuarioRed}"
+                            placeholder="Ej. f.lopez"
+                            required
+                            autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cedula">Número de Cédula *</label>
+                        <input
+                            class="form-control"
+                            type="text"
+                            id="cedula"
+                            name="cedula"
+                            th:value="${cedula}"
+                            placeholder="Ej. 1098765432"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="areaReportada">Área Clínica / Servicio *</label>
+                        <select class="form-control" id="areaReportada" name="areaReportada" required>
+                            <option value="" disabled th:selected="${areaReportada == null or #strings.isEmpty(areaReportada)}">
+                                Seleccione su área clínica...
+                            </option>
+                            <option
+                                th:each="area : ${areas}"
+                                th:value="${area.nombre}"
+                                th:text="${area.nombre}"
+                                th:selected="${areaReportada != null and areaReportada == area.nombre}">
+                                Área
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Enviar Solicitud a TI
+                    </button>
+                </form>
+
+                <div class="auth-card__footer">
+                    <a class="link-muted" th:href="@{/login}">&larr; Volver al Inicio de Sesión</a>
+                    <span class="auth-card__divider">&bull;</span>
+                    <a class="link-recuperar" th:href="@{/restablecer-clave}">Ya tengo un código temporal</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

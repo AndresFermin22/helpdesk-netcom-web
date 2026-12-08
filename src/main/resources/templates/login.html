@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-label="Inicio de sesión institucional">
+            <!-- Mitad izquierda: Panel corporativo índigo (#2B3990) -->
+            <div class="login-card__brand">
+                <div class="login-card__logo-wrap">
+                    <img class="login-card__logo" th:src="@{/img/logo-netcom.png}" alt="Logo NETCOM">
+                </div>
+                <h1 class="login-card__brand-title">Portal de Soporte TI</h1>
+                <p class="login-card__brand-desc">
+                    Acceso exclusivo para gestión de incidentes, mesa de ayuda y control de inventario de hardware.
+                </p>
+                <div class="login-card__clinic-tag">
+                    Clínica Girón &bull; PAS Nuevo Girón &bull; PAS Malpaso
+                </div>
+            </div>
+
+            <!-- Mitad derecha: Formulario de autenticación -->
+            <div class="login-card__form-panel">
+                <h2 class="login-card__heading">Iniciar Sesión</h2>
+                <p class="login-card__subheading">Ingrese sus credenciales institucionales</p>
+
+                <!-- Alerta RF-01: Mensaje único genérico sin revelar qué campo falló -->
+                <div th:if="${param.error != null}" class="alert alert-danger" role="alert">
+                    Usuario o contraseña incorrectos.
+                </div>
+
+                <!-- Alerta RF-04: Bloqueo temporal por 5 intentos fallidos consecutivos -->
+                <div th:if="${param.locked != null}" class="alert alert-warning" role="alert">
+                    Su cuenta se encuentra bloqueada temporalmente durante 15 minutos por superar 5 intentos fallidos consecutivos. Espere a que finalice el bloqueo o solicite restablecimiento de acceso.
+                </div>
+
+                <!-- Alerta RF-02: Cierre de sesión manual -->
+                <div th:if="${param.logout != null}" class="alert alert-success" role="alert">
+                    Ha cerrado sesión correctamente.
+                </div>
+
+                <!-- Alerta RF-11: Contraseña restablecida con código temporal -->
+                <div th:if="${param.reset != null}" class="alert alert-success" role="alert">
+                    Su contraseña personal ha sido restablecida correctamente. Ya puede iniciar sesión con su nueva clave.
+                </div>
+
+                <!-- Alerta RF-02: Cierre automático por inactividad -->
+                <div th:if="${param.expired != null}" class="alert alert-info" role="alert">
+                    Su sesión finalizó por inactividad (15 minutos). Inicie sesión nuevamente.
+                </div>
+
+                <form th:action="@{/login}" method="post" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Usuario de Red Institucional</label>
+                        <input
+                            class="form-control"
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Ej. f.lopez"
+                            required
+                            autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Contraseña</label>
+                        <div class="password-field">
+                            <input
+                                class="form-control"
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingrese su contraseña"
+                                required>
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                id="btnTogglePassword"
+                                aria-label="Mostrar u ocultar contraseña">
+                                Mostrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options-row">
+                        <label class="checkbox-label" for="chkMostrarClave">
+                            <input type="checkbox" id="chkMostrarClave">
+                            <span>Mostrar contraseña</span>
+                        </label>
+                        <a class="link-recuperar" th:href="@{/recuperar-acceso}">¿Olvidó su contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Ingresar al Sistema
+                    </button>
+
+                    <div class="login-secondary-link">
+                        ¿Ya recibió un código temporal?
+                        <a class="link-recuperar" th:href="@{/restablecer-clave}">Restablecer contraseña</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Script nativo mínimo para RF-03 (alternar visibilidad de contraseña) -->
+    <script>
+        (function () {
+            var inputClave = document.getElementById("password");
+            var checkMostrar = document.getElementById("chkMostrarClave");
+            var botonMostrar = document.getElementById("btnTogglePassword");
+
+            function actualizarVisibilidad(visible) {
+                inputClave.type = visible ? "text" : "password";
+                checkMostrar.checked = visible;
+                botonMostrar.textContent = visible ? "Ocultar" : "Mostrar";
+            }
+
+            checkMostrar.addEventListener("change", function () {
+                actualizarVisibilidad(checkMostrar.checked);
+            });
+
+            botonMostrar.addEventListener("click", function () {
+                actualizarVisibilidad(inputClave.type === "password");
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inhabilitar Colaborador | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
+
+    <main class="page-container page-container--narrow">
+        <section class="auth-card auth-card--wide" style="margin: 0 auto;">
+            <div class="auth-card__top-bar auth-card__top-bar--indigo"></div>
+
+            <div class="auth-card__body auth-card__body--centered">
+                <div class="auth-card__icon auth-card__icon--danger" aria-hidden="true">!</div>
+
+                <h1 class="auth-card__title">&iquest;Inhabilitar Colaborador?</h1>
+                <p class="auth-card__subtitle">
+                    Esta acción realiza una <strong>baja lógica</strong> (cambia el estado a <strong>INACTIVO</strong>). El usuario no podrá iniciar sesión, pero su historial de tickets y registros de auditoría se conservarán intactos (RF-17).
+                </p>
+
+                <div th:if="${errorBaja != null}" class="alert alert-danger" role="alert" th:text="${errorBaja}">
+                    Error de validación.
+                </div>
+
+                <div class="baja-summary">
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Colaborador</span>
+                        <span class="baja-summary__value" th:text="${resumenBaja.usuario.nombresApellidos}">Nombre</span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Usuario de Red</span>
+                        <span class="baja-summary__value" th:text="${resumenBaja.usuario.usuarioRed}">usuario</span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Rol Actual</span>
+                        <span class="baja-summary__value"
+                              th:text="${resumenBaja.usuario.rol.name() == 'ADMINISTRADOR_TI'} ? 'Administrador de TI' : (${resumenBaja.usuario.rol.name() == 'INGENIERO_SOPORTE'} ? 'Ingeniero de Soporte' : 'Usuario Solicitante')">
+                            Rol
+                        </span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Ubicación</span>
+                        <span class="baja-summary__value">
+                            <span th:text="${resumenBaja.usuario.sede.nombre}">Sede</span> &bull;
+                            <span th:text="${resumenBaja.usuario.area.nombre}">Área</span>
+                        </span>
+                    </div>
+                    <div class="baja-summary__row">
+                        <span class="baja-summary__label">Tickets Activos Asignados</span>
+                        <span class="baja-summary__value" th:text="${resumenBaja.ticketsActivosAsignados}">0</span>
+                    </div>
+                </div>
+
+                <!-- Caso 1: Intento de autoinhabilitación -->
+                <div th:if="${esMismaCuenta}">
+                    <div class="alert alert-danger" role="alert">
+                        No puede inhabilitar su propia cuenta de Administrador de TI (RF-17).
+                    </div>
+                    <a class="btn btn-secondary btn-block" th:href="@{/admin/usuarios}">
+                        Volver al Directorio de Colaboradores
+                    </a>
+                </div>
+
+                <!-- Caso 2: Confirmación con posible reasignación obligatoria -->
+                <form th:if="${!esMismaCuenta}"
+                      th:action="@{/admin/usuarios/{id}/baja(id=${resumenBaja.usuario.id})}"
+                      method="post"
+                      style="text-align: left;">
+
+                    <div th:if="${resumenBaja.ticketsActivosAsignados > 0}" class="alert alert-warning" role="alert">
+                        <strong>Reasignación obligatoria (RF-17):</strong> Este colaborador tiene
+                        <strong th:text="${resumenBaja.ticketsActivosAsignados}">0</strong> ticket(s) activo(s) asignado(s).
+                        Seleccione el técnico activo que asumirá estos casos antes de completar la baja.
+                    </div>
+
+                    <div class="form-group" th:if="${resumenBaja.ticketsActivosAsignados > 0}">
+                        <label class="form-label" for="tecnicoDestinoId">Técnico Destino para Reasignación *</label>
+                        <select class="form-control" id="tecnicoDestinoId" name="tecnicoDestinoId" required>
+                            <option value="">Seleccione un técnico activo...</option>
+                            <option
+                                th:each="tec : ${resumenBaja.tecnicosDisponibles}"
+                                th:value="${tec.id}"
+                                th:text="${tec.nombresApellidos} + ' (' + ${tec.usuarioRed} + ' - ' + (${tec.rol.name() == 'ADMINISTRADOR_TI'} ? 'Admin TI' : 'Ing. Soporte') + ')'">
+                                Técnico
+                            </option>
+                        </select>
+                        <span class="field-error" th:if="${#lists.isEmpty(resumenBaja.tecnicosDisponibles)}">
+                            No existen otros técnicos activos disponibles para reasignar los tickets pendientes.
+                        </span>
+                    </div>
+
+                    <div class="actions-stack">
+                        <button
+                            type="submit"
+                            class="btn-danger-solid btn-block"
+                            th:disabled="${resumenBaja.ticketsActivosAsignados > 0 and #lists.isEmpty(resumenBaja.tecnicosDisponibles)}">
+                            Sí, Inhabilitar Usuario
+                        </button>
+                        <a class="btn-outline btn-block" th:href="@{/admin/usuarios}">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

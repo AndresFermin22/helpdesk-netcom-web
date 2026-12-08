@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandeja Global TI | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Mando TI')}"></header>
+
+    <main class="page-container">
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Operación realizada correctamente.
+        </div>
+
+        <div th:if="${errorOperacion != null}" class="alert alert-danger" role="alert" th:text="${errorOperacion}">
+            Error al ejecutar la operación.
+        </div>
+
+        <!-- 4 Totalizadores oficiales RF-29 + Riesgo/Vencidos SLA -->
+        <section class="kpi-grid kpi-grid--global" aria-label="Indicadores de la bandeja global">
+            <div class="kpi-box kpi-box--indigo">
+                <span class="kpi-box__number" th:text="${bandeja.totalRegistrados}">0</span>
+                <span class="kpi-box__label">Registrados (Hist.)</span>
+            </div>
+            <div class="kpi-box kpi-box--amber">
+                <span class="kpi-box__number" th:text="${bandeja.totalActivos}">0</span>
+                <span class="kpi-box__label">Tickets Activos</span>
+            </div>
+            <div class="kpi-box kpi-box--blue">
+                <span class="kpi-box__number" th:text="${bandeja.totalSinIniciar}">0</span>
+                <span class="kpi-box__label">Sin Iniciar (Abiertos)</span>
+            </div>
+            <div class="kpi-box kpi-box--danger">
+                <span class="kpi-box__number" th:text="${bandeja.totalUrgentesCriticos}">0</span>
+                <span class="kpi-box__label">Urgentes / Críticos</span>
+            </div>
+            <div class="kpi-box kpi-box--sla">
+                <span class="kpi-box__number" th:text="${bandeja.totalEnRiesgoOVencidos}">0</span>
+                <span class="kpi-box__label">Riesgo / Vencidos SLA</span>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top: 1.25rem;">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Bandeja Global de Tickets (3 Sedes)</h1>
+                    <p class="card__subtitle">
+                        Gestión centralizada de incidentes de Clínica Girón, PAS Nuevo Girón y PAS Malpaso (RF-28 a RF-30).
+                    </p>
+                </div>
+                <span class="badge badge--indigo">
+                    <span th:text="${#lists.size(bandeja.tickets)}">0</span> resultado(s)
+                </span>
+            </div>
+
+            <!-- Filtros combinados RF-30 -->
+            <form class="filter-form filter-form--global" th:action="@{/ti/bandeja}" method="get">
+                <div class="filter-form__field filter-form__field--wide">
+                    <label class="filter-form__label" for="filtroQ">Buscar (ID, asunto o solicitante)</label>
+                    <input
+                        class="form-control"
+                        type="text"
+                        id="filtroQ"
+                        name="q"
+                        th:value="${filtroQ}"
+                        placeholder="Ej. TK-0001, impresora, f.lopez...">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroEstado">Estado</label>
+                    <select class="form-control" id="filtroEstado" name="estado">
+                        <option value="">Todos los activos/cerrados</option>
+                        <option
+                            th:each="e : ${estados}"
+                            th:value="${e.name()}"
+                            th:text="${e.name() == 'EN_PROCESO'} ? 'En Proceso' : (${e.name() == 'PENDIENTE_INFORMACION'} ? 'Pendiente Información' : ${e.name()})"
+                            th:selected="${filtroEstado != null and filtroEstado == e}">
+                            Estado
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroPrioridad">Prioridad</label>
+                    <select class="form-control" id="filtroPrioridad" name="prioridad">
+                        <option value="">Todas</option>
+                        <option
+                            th:each="p : ${prioridades}"
+                            th:value="${p.name()}"
+                            th:text="${p.name()}"
+                            th:selected="${filtroPrioridad != null and filtroPrioridad == p}">
+                            Prioridad
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSedeId">Sede</label>
+                    <select class="form-control" id="filtroSedeId" name="sedeId">
+                        <option value="">Todas las sedes</option>
+                        <option
+                            th:each="s : ${sedes}"
+                            th:value="${s.id}"
+                            th:text="${s.nombre}"
+                            th:selected="${filtroSedeId != null and filtroSedeId == s.id}">
+                            Sede
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroAreaId">Área Clínica</label>
+                    <select class="form-control" id="filtroAreaId" name="areaId">
+                        <option value="">Todas las áreas</option>
+                        <option
+                            th:each="a : ${areas}"
+                            th:value="${a.id}"
+                            th:text="${a.nombre}"
+                            th:attr="data-sede-id=${a.sede.id}"
+                            th:selected="${filtroAreaId != null and filtroAreaId == a.id}">
+                            Área
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroTecnicoId">Técnico Asignado</label>
+                    <select class="form-control" id="filtroTecnicoId" name="tecnicoId">
+                        <option value="">Todos los técnicos</option>
+                        <option
+                            th:each="tec : ${tecnicos}"
+                            th:value="${tec.id}"
+                            th:text="${tec.nombresApellidos}"
+                            th:selected="${filtroTecnicoId != null and filtroTecnicoId == tec.id}">
+                            Técnico
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__checks">
+                    <label class="checkbox-label" for="chkSinAsignar">
+                        <input type="checkbox" id="chkSinAsignar" name="sinAsignar" value="true" th:checked="${filtroSinAsignar}">
+                        <span>Solo sin asignar</span>
+                    </label>
+                    <label class="checkbox-label" for="chkIncluirAnulados">
+                        <input type="checkbox" id="chkIncluirAnulados" name="incluirAnulados" value="true" th:checked="${filtroIncluirAnulados}">
+                        <span>Mostrar anulados</span>
+                    </label>
+                </div>
+
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+                    <a class="btn-outline btn-sm" th:href="@{/ti/bandeja}">Limpiar</a>
+                </div>
+            </form>
+
+            <!-- Tabla Global -->
+            <div class="table-responsive">
+                <table class="netcom-table">
+                    <thead>
+                        <tr>
+                            <th>ID Ticket</th>
+                            <th>Fecha</th>
+                            <th>Solicitante</th>
+                            <th>Sede / Área</th>
+                            <th>Asunto / Categoría</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Semáforo SLA</th>
+                            <th>Asignado A</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(bandeja.tickets)}">
+                            <td colspan="10" class="table-empty">
+                                No se encontraron tickets con los filtros seleccionados.
+                            </td>
+                        </tr>
+                        <tr th:each="t : ${bandeja.tickets}" th:with="sla=${bandeja.semaforoSlaPorTicket[t.id]}">
+                            <td class="cell-code">
+                                <a th:href="@{/tickets/{id}(id=${t.id})}" th:text="${t.codigoTicket}">TK-0001</a>
+                            </td>
+                            <td th:text="${#temporals.format(t.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">06/12/2026</td>
+                            <td>
+                                <strong th:text="${t.solicitante.nombresApellidos}">Solicitante</strong>
+                                <div class="cell-sub" th:text="${t.solicitante.usuarioRed}">usuario</div>
+                            </td>
+                            <td>
+                                <strong th:text="${t.sede.nombre}">Clínica Girón</strong>
+                                <div class="cell-sub" th:text="${t.area.nombre}">Área</div>
+                            </td>
+                            <td>
+                                <strong th:text="${t.asunto}">Asunto</strong>
+                                <div class="cell-sub" th:text="${t.categoria}">Categoría</div>
+                            </td>
+                            <td>
+                                <span
+                                    class="prio-pill"
+                                    th:classappend="${t.prioridadAprobada.name() == 'CRITICA'} ? ' prio-pill--critica' : (${t.prioridadAprobada.name() == 'ALTA'} ? ' prio-pill--alta' : (${t.prioridadAprobada.name() == 'MEDIA'} ? ' prio-pill--media' : ' prio-pill--baja'))"
+                                    th:text="${t.prioridadAprobada.name()}">
+                                    MEDIA
+                                </span>
+                            </td>
+                            <td>
+                                <span
+                                    class="status-pill"
+                                    th:classappend="${t.estado.name() == 'RESUELTO'} ? ' status-pill--atendida' : (${t.estado.name() == 'ABIERTO' or t.estado.name() == 'REABIERTO'} ? ' status-pill--usada' : (${t.estado.name() == 'ANULADO'} ? ' status-pill--rechazada' : ' status-pill--pendiente'))"
+                                    th:text="${t.estado.name() == 'EN_PROCESO'} ? 'EN PROCESO' : (${t.estado.name() == 'PENDIENTE_INFORMACION'} ? 'PENDIENTE INFO' : ${t.estado.name()})">
+                                    ABIERTO
+                                </span>
+                            </td>
+                            <td>
+                                <span
+                                    class="sla-pill"
+                                    th:classappend="${sla.codigo == 'VENCIDO'} ? ' sla-pill--vencido' : (${sla.codigo == 'RIESGO'} ? ' sla-pill--riesgo' : (${sla.codigo == 'EN_TIEMPO'} ? ' sla-pill--ok' : ' sla-pill--neutro'))"
+                                    th:text="${sla.etiqueta}">
+                                    En tiempo
+                                </span>
+                                <div class="cell-sub" th:if="${t.fechaLimiteSla != null and sla.codigo != 'CERRADO' and sla.codigo != 'ANULADO'}">
+                                    Lím: <span th:text="${#temporals.format(t.fechaLimiteSla, 'dd/MM HH:mm')}">hora</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:if="${t.tecnicoAsignado != null}" th:text="${t.tecnicoAsignado.nombresApellidos}">Técnico</span>
+                                <span th:if="${t.tecnicoAsignado == null}" class="cell-sub">Sin asignar</span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <form th:if="${t.tecnicoAsignado == null and t.estado.name() != 'RESUELTO' and t.estado.name() != 'ANULADO'}"
+                                          th:action="@{/ti/bandeja/{id}/tomar(id=${t.id})}"
+                                          method="post">
+                                        <button type="submit" class="btn-approve">Tomar</button>
+                                    </form>
+                                    <a class="btn-link-edit" th:href="@{/tickets/{id}(id=${t.id})}">
+                                        Gestionar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Script nativo mínimo para filtro dependiente Sede -> Área -->
+    <script>
+        (function () {
+            var selectSede = document.getElementById("filtroSedeId");
+            var selectArea = document.getElementById("filtroAreaId");
+            var chkSinAsignar = document.getElementById("chkSinAsignar");
+            var selectTecnico = document.getElementById("filtroTecnicoId");
+
+            if (selectSede && selectArea) {
+                var opciones = Array.prototype.slice.call(selectArea.options).map(function (opt) {
+                    return {
+                        value: opt.value,
+                        text: opt.text,
+                        sedeId: opt.getAttribute("data-sede-id")
+                    };
+                });
+
+                function filtrarAreas(preservar) {
+                    var sede = selectSede.value;
+                    var actual = preservar ? selectArea.value : "";
+                    selectArea.innerHTML = "";
+
+                    var def = document.createElement("option");
+                    def.value = "";
+                    def.text = "Todas las áreas";
+                    selectArea.appendChild(def);
+
+                    opciones.forEach(function (item) {
+                        if (!item.value) return;
+                        if (!sede || item.sedeId === sede) {
+                            var opt = document.createElement("option");
+                            opt.value = item.value;
+                            opt.text = item.text;
+                            opt.setAttribute("data-sede-id", item.sedeId);
+                            if (item.value === actual) {
+                                opt.selected = true;
+                            }
+                            selectArea.appendChild(opt);
+                        }
+                    });
+                }
+
+                selectSede.addEventListener("change", function () {
+                    filtrarAreas(false);
+                });
+                filtrarAreas(true);
+            }
+
+            if (chkSinAsignar && selectTecnico) {
+                function sincronizarTecnico() {
+                    if (chkSinAsignar.checked) {
+                        selectTecnico.value = "";
+                        selectTecnico.disabled = true;
+                    } else {
+                        selectTecnico.disabled = false;
+                    }
+                }
+                chkSinAsignar.addEventListener("change", sincronizarTecnico);
+                sincronizarTecnico();
+            }
+        })();
+    </script>
+</body>
+</html>
