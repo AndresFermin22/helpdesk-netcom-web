@@ -44,7 +44,8 @@ public class CambioClaveObligatorioInterceptor implements HandlerInterceptor {
                 ? uri.substring(contextPath.length())
                 : uri;
 
-        if ("/cambiar-clave".equals(rutaRelativa)
+        if (rutaRelativa.startsWith("/api/agente/")
+                || "/cambiar-clave".equals(rutaRelativa)
                 || "/logout".equals(rutaRelativa)
                 || "/login".equals(rutaRelativa)
                 || "/recuperar-acceso".equals(rutaRelativa)

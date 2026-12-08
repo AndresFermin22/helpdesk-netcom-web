@@ -24,6 +24,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @EntityGraph(attributePaths = {"solicitante", "tecnicoAsignado", "sede", "area", "equipo"})
     Optional<Ticket> findWithRelacionesById(Long id);
 
+    @EntityGraph(attributePaths = {"solicitante", "sede", "area", "tecnicoAsignado"})
+    List<Ticket> findByEquipoIdOrderByFechaCreacionDesc(Long equipoId);
+
     long countByTecnicoAsignadoIdAndEstadoIn(Long tecnicoId, Collection<EstadoTicket> estados);
 
     long countByTecnicoAsignadoIdAndEstadoNot(Long tecnicoId, EstadoTicket estadoExcluido);
