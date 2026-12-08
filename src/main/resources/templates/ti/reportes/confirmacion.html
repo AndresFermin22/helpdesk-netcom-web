@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valforyen — Informe Listo para Descarga | NETCOM Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Confirmación de Exportación')}"></header>
+
+    <main class="page-container">
+        <section class="card confirm-export-card">
+            <div class="confirm-export-card__icon" aria-hidden="true">&#10003;</div>
+            <h1 class="confirm-export-card__title">Informe Listo para Descarga</h1>
+            <p class="confirm-export-card__subtitle">
+                El documento ha sido preparado con la identidad corporativa de la Plataforma Valforyen &mdash; NETCOM Ingeniería S.A.S. (Clínica Girón).
+                Cada descarga queda auditada en la bitácora de seguridad institucional.
+            </p>
+
+            <div class="confirm-export-summary">
+                <div class="confirm-export-summary__row">
+                    <span class="confirm-export-summary__label">Informe</span>
+                    <span class="confirm-export-summary__value" th:text="${tituloInforme}">Informe</span>
+                </div>
+                <div class="confirm-export-summary__row">
+                    <span class="confirm-export-summary__label">Formato</span>
+                    <span class="confirm-export-summary__value">
+                        <span class="badge"
+                              th:classappend="${formato == 'PDF'} ? ' badge--indigo' : ' badge--green'"
+                              th:text="${formatoEtiqueta}">
+                            Excel (.xlsx)
+                        </span>
+                    </span>
+                </div>
+                <div class="confirm-export-summary__row">
+                    <span class="confirm-export-summary__label">Registros incluidos</span>
+                    <span class="confirm-export-summary__value">
+                        <strong th:text="${totalRegistros}">0</strong>
+                        <span th:text="${esInventario} ? ' equipos' : ' tickets'"> registros</span>
+                    </span>
+                </div>
+                <div class="confirm-export-summary__row">
+                    <span class="confirm-export-summary__label">Filtros aplicados</span>
+                    <span class="confirm-export-summary__value" th:text="${resumenFiltros}">Sin filtros</span>
+                </div>
+            </div>
+
+            <div class="confirm-export-actions">
+                <a id="btnDescargarArchivo"
+                   class="btn"
+                   th:classappend="${formato == 'PDF'} ? ' btn-pdf' : ' btn-excel'"
+                   th:href="${urlDescarga}">
+                    Descargar Archivo Ahora
+                </a>
+                <a class="btn-outline" th:href="@{/ti/reportes(tab=${tabRegreso})}">
+                    Volver a Reportes
+                </a>
+                <a class="btn-outline" th:href="@{/ti/bandeja}">
+                    Ir a Bandeja TI
+                </a>
+            </div>
+
+            <p class="confirm-export-hint">
+                La descarga iniciará automáticamente en un momento. Si el navegador la bloquea, utiliza el botón <strong>Descargar Archivo Ahora</strong>.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var link = document.getElementById('btnDescargarArchivo');
+            if (link && link.href) {
+                setTimeout(function () {
+                    window.location.assign(link.href);
+                }, 450);
+            }
+        })();
+    </script>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

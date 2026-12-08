@@ -100,6 +100,9 @@ public class Ticket {
     @Column(name = "fecha_asignacion")
     private LocalDateTime fechaAsignacion;
 
+    @Column(name = "fecha_primera_respuesta")
+    private LocalDateTime fechaPrimeraRespuesta;
+
     @Column(name = "fecha_resolucion")
     private LocalDateTime fechaResolucion;
 
@@ -293,6 +296,14 @@ public class Ticket {
 
     public void setFechaAsignacion(LocalDateTime fechaAsignacion) {
         this.fechaAsignacion = fechaAsignacion;
+    }
+
+    public LocalDateTime getFechaPrimeraRespuesta() {
+        return fechaPrimeraRespuesta;
+    }
+
+    public void setFechaPrimeraRespuesta(LocalDateTime fechaPrimeraRespuesta) {
+        this.fechaPrimeraRespuesta = fechaPrimeraRespuesta;
     }
 
     public LocalDateTime getFechaResolucion() {

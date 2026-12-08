@@ -141,6 +141,7 @@ CREATE TABLE tickets (
     alerta_sla_100_enviada BOOLEAN NOT NULL DEFAULT FALSE,
     fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_asignacion DATETIME NULL,
+    fecha_primera_respuesta DATETIME NULL,
     fecha_resolucion DATETIME NULL,
     fecha_limite_sla DATETIME NULL,
     actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -219,4 +220,4 @@ INSERT INTO parametros_sla (prioridad, minutos_respuesta, minutos_resolucion, po
     ('MEDIA',   60, 480, 75),
     ('BAJA',   120, 1440, 75);
     
-
+    

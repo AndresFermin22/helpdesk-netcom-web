@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restablecer Contraseña | NETCOM Soporte TI</title>
+    <title>Valforyen — Restablecer Contraseña | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -16,7 +16,7 @@
 
                 <h1 class="auth-card__title">Restablecer Contraseña</h1>
                 <p class="auth-card__subtitle">
-                    Ingrese su usuario de red, el código temporal de un solo uso entregado por Soporte TI y defina su nueva contraseña personal (RF-11).
+                    Ingrese su usuario de red, el código temporal de un solo uso entregado por Soporte TI y defina su nueva contraseña personal.
                 </p>
 
                 <div th:if="${errorRestablecer != null}" class="alert alert-danger" role="alert" th:text="${errorRestablecer}">
@@ -104,6 +104,8 @@
             </div>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 
     <!-- Script nativo mínimo para alternar visibilidad de contraseña -->
     <script>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recuperar Acceso | NETCOM Soporte TI</title>
+    <title>Valforyen — Recuperar Acceso | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -16,7 +16,7 @@
 
                 <h1 class="auth-card__title">Recuperar Acceso</h1>
                 <p class="auth-card__subtitle">
-                    Valide su identidad institucional (RF-09). Se enviará una solicitud al equipo de TI para generar un código temporal.
+                    Valide su identidad institucional. Se enviará una solicitud al equipo de Soporte TI para generar un código temporal de activación.
                 </p>
 
                 <div th:if="${errorSolicitud != null}" class="alert alert-warning" role="alert" th:text="${errorSolicitud}">
@@ -78,5 +78,7 @@
             </div>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

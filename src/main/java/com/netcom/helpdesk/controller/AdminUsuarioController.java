@@ -1,5 +1,6 @@
 package com.netcom.helpdesk.controller;
 
+import com.netcom.helpdesk.dto.PaginaResultado;
 import com.netcom.helpdesk.dto.UsuarioFormDto;
 import com.netcom.helpdesk.entity.EstadoUsuario;
 import com.netcom.helpdesk.entity.RolUsuario;
@@ -44,11 +45,15 @@ public class AdminUsuarioController {
             @RequestParam(value = "sedeId", required = false) Long sedeId,
             @RequestParam(value = "rol", required = false) RolUsuario rol,
             @RequestParam(value = "estado", required = false) EstadoUsuario estado,
+            @RequestParam(value = "page", required = false, defaultValue = "1") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "25") Integer size,
             Model model) {
 
         List<Usuario> usuarios = usuarioService.buscarUsuarios(q, sedeId, rol, estado);
+        PaginaResultado<Usuario> pagina = PaginaResultado.paginar(usuarios, page, size);
 
-        model.addAttribute("usuarios", usuarios);
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("usuarios", pagina.contenido());
         model.addAttribute("sedes", usuarioService.listarSedesActivas());
         model.addAttribute("roles", RolUsuario.values());
         model.addAttribute("estados", EstadoUsuario.values());
@@ -56,6 +61,7 @@ public class AdminUsuarioController {
         model.addAttribute("filtroSedeId", sedeId);
         model.addAttribute("filtroRol", rol);
         model.addAttribute("filtroEstado", estado);
+        model.addAttribute("filtroSize", pagina.tamanoPagina());
         model.addAttribute("totalPendientesRecuperacion", usuarioService.contarRecuperacionesPendientes());
         return "admin/usuarios/lista";
     }
@@ -92,7 +98,7 @@ public class AdminUsuarioController {
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
                     "Colaborador '" + creado.getNombresApellidos() + "' (" + creado.getUsuarioRed()
-                            + ") registrado en estado Activo. Deberá cambiar su clave en el primer ingreso (RF-05)."
+                            + ") registrado en estado Activo. Deberá definir su contraseña personal en el primer ingreso."
             );
             return "redirect:/admin/usuarios";
         } catch (ValidacionUsuarioException ex) {

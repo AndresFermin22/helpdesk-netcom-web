@@ -334,7 +334,7 @@ public class RecuperacionAccesoService {
         );
     }
 
-    private String generarCodigoSolicitudConsecutivo() {
+    private synchronized String generarCodigoSolicitudConsecutivo() {
         long siguiente = (solicitudRepository.obtenerUltimoId() == null ? 0L : solicitudRepository.obtenerUltimoId()) + 1L;
         String codigo = String.format("REC-%03d", siguiente);
         while (solicitudRepository.existsByCodigoSolicitud(codigo)) {

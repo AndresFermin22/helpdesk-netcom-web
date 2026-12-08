@@ -158,24 +158,24 @@ public class UsuarioService {
         if (!cedula.matches("\\d{6,12}")) {
             errores.put("cedula", "La cédula debe contener únicamente números (entre 6 y 12 dígitos).");
         } else if (usuarioRepository.existsByCedula(cedula)) {
-            errores.put("cedula", "Ya existe un colaborador registrado con esta cédula (RF-14).");
+            errores.put("cedula", "Ya existe un colaborador registrado con esta cédula.");
         }
 
         if (usuarioRed.contains(" ")) {
             errores.put("usuarioRed", "El usuario de red no debe contener espacios.");
         } else if (usuarioRepository.existsByUsuarioRedIgnoreCase(usuarioRed)) {
-            errores.put("usuarioRed", "Ya existe un colaborador registrado con este usuario de red (RF-14).");
+            errores.put("usuarioRed", "Ya existe un colaborador registrado con este usuario de red.");
         }
 
         if (usuarioRepository.existsByCorreoInstitucionalIgnoreCase(correo)) {
-            errores.put("correoInstitucional", "Ya existe un colaborador registrado con este correo institucional (RF-14).");
+            errores.put("correoInstitucional", "Ya existe un colaborador registrado con este correo institucional.");
         }
 
         Sede sede = resolverSede(dto.getSedeId(), errores);
         Area area = resolverAreaPertenecienteASede(dto.getAreaId(), sede, errores);
 
         if (claveTemporal.isBlank()) {
-            errores.put("claveTemporal", "Debe asignar una contraseña temporal inicial (RF-13).");
+            errores.put("claveTemporal", "Debe asignar una contraseña temporal inicial.");
         } else {
             try {
                 cambioClaveService.validarPoliticaClave(claveTemporal);
@@ -249,17 +249,17 @@ public class UsuarioService {
         if (!cedula.matches("\\d{6,12}")) {
             errores.put("cedula", "La cédula debe contener únicamente números (entre 6 y 12 dígitos).");
         } else if (usuarioRepository.existsByCedulaAndIdNot(cedula, id)) {
-            errores.put("cedula", "Ya existe otro colaborador registrado con esta cédula (RF-14).");
+            errores.put("cedula", "Ya existe otro colaborador registrado con esta cédula.");
         }
 
         if (usuarioRed.contains(" ")) {
             errores.put("usuarioRed", "El usuario de red no debe contener espacios.");
         } else if (usuarioRepository.existsByUsuarioRedIgnoreCaseAndIdNot(usuarioRed, id)) {
-            errores.put("usuarioRed", "Ya existe otro colaborador registrado con este usuario de red (RF-14).");
+            errores.put("usuarioRed", "Ya existe otro colaborador registrado con este usuario de red.");
         }
 
         if (usuarioRepository.existsByCorreoInstitucionalIgnoreCaseAndIdNot(correo, id)) {
-            errores.put("correoInstitucional", "Ya existe otro colaborador registrado con este correo institucional (RF-14).");
+            errores.put("correoInstitucional", "Ya existe otro colaborador registrado con este correo institucional.");
         }
 
         Sede sede = resolverSede(dto.getSedeId(), errores);
@@ -272,7 +272,7 @@ public class UsuarioService {
         if (cambioRol) {
             if (existente.getUsuarioRed().equalsIgnoreCase(adminUsuarioRed)
                     && rolNuevo != RolUsuario.ADMINISTRADOR_TI) {
-                errores.put("rol", "No puede degradar su propio rol de Administrador de TI (RF-16).");
+                errores.put("rol", "No puede degradar su propio rol de Administrador de TI.");
             } else if (rolAnterior == RolUsuario.ADMINISTRADOR_TI
                     && rolNuevo != RolUsuario.ADMINISTRADOR_TI
                     && existente.getEstado() == EstadoUsuario.ACTIVO
@@ -354,12 +354,12 @@ public class UsuarioService {
         }
 
         if (usuario.getUsuarioRed().equalsIgnoreCase(adminUsuarioRed)) {
-            throw new IllegalArgumentException("No puede inhabilitar su propia cuenta de Administrador de TI (RF-17).");
+            throw new IllegalArgumentException("No puede inhabilitar su propia cuenta de Administrador de TI.");
         }
 
         if (usuario.getRol() == RolUsuario.ADMINISTRADOR_TI
                 && usuarioRepository.countByRolAndEstado(RolUsuario.ADMINISTRADOR_TI, EstadoUsuario.ACTIVO) <= 1) {
-            throw new IllegalArgumentException("No es posible inhabilitar al último Administrador de TI activo (RF-17).");
+            throw new IllegalArgumentException("No es posible inhabilitar al último Administrador de TI activo.");
         }
 
         Usuario admin = obtenerActor(adminUsuarioRed);
@@ -370,7 +370,7 @@ public class UsuarioService {
             if (tecnicoDestinoId == null) {
                 throw new IllegalArgumentException(
                         "Este colaborador tiene " + ticketsActivos
-                                + " ticket(s) activo(s) asignado(s). Debe seleccionar un técnico destino para reasignarlos antes de completar la baja (RF-17).");
+                                + " ticket(s) activo(s) asignado(s). Debe seleccionar un técnico destino para reasignarlos antes de completar la baja.");
             }
             if (tecnicoDestinoId.equals(id)) {
                 throw new IllegalArgumentException("El técnico destino debe ser distinto al usuario que se da de baja.");

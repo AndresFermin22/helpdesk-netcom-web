@@ -64,13 +64,13 @@ public class ValidadorArchivosService {
             mimeCanonico = "application/pdf";
         } else {
             throw new IllegalArgumentException(
-                    "Formato no permitido. Solo se aceptan archivos .jpg, .jpeg, .png o .pdf (RF-21).");
+                    "Formato no permitido. Solo se aceptan archivos .jpg, .jpeg, .png o .pdf.");
         }
 
         if (!coincideFirmaBinaria(archivo, tipoEsperado)) {
             throw new IllegalArgumentException(
                     "El contenido real del archivo no coincide con su extensión (." + extension
-                            + "). Archivo rechazado por seguridad (RNF-37).");
+                            + "). Archivo rechazado por seguridad.");
         }
 
         return new ResultadoValidacionArchivo(nombreOriginal, extension, mimeCanonico, peso);

@@ -29,7 +29,7 @@ public class GlobalNavbarAdvice {
             RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute(
                 "errorArchivo",
-                "El archivo adjunto supera el límite máximo permitido de 5,00 MB (RF-21)."
+                "El archivo adjunto supera el límite máximo permitido de 5,00 MB."
         );
 
         String referer = request.getHeader("Referer");

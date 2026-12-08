@@ -4,8 +4,11 @@ import com.netcom.helpdesk.security.CustomAuthFailureHandler;
 import com.netcom.helpdesk.security.CustomAuthSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -29,8 +32,33 @@ public class SecurityConfig {
         return new HttpSessionSecurityContextRepository();
     }
 
+    /**
+     * Cadena 1: API REST Stateless para el Agente Local de Inventario (/api/agente/**).
+     * Exige HTTP Basic Auth con rol ADMINISTRADOR_TI o INGENIERO_SOPORTE (401 sin credenciales, 403 si solicitante).
+     */
     @Bean
-    public SecurityFilterChain securityFilterChain(
+    @Order(1)
+    public SecurityFilterChain apiAgenteSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/api/agente/**")
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authorizeHttpRequests(auth -> auth
+                .anyRequest().hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
+            )
+            .httpBasic(Customizer.withDefaults());
+
+        return http.build();
+    }
+
+    /**
+     * Cadena 2: Portal Web Thymeleaf con sesiones HTTP y CSRF activo.
+     */
+    @Bean
+    @Order(2)
+    public SecurityFilterChain webSecurityFilterChain(
             HttpSecurity http,
             SecurityContextRepository securityContextRepository) throws Exception {
         http
@@ -51,6 +79,9 @@ public class SecurityConfig {
                     .hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
                 // RF-08: Demás módulos administrativos exclusivos de Administrador de TI
                 .requestMatchers("/admin/**").hasRole("ADMINISTRADOR_TI")
+                // RF-08 y RF-54..RF-57: Dashboard gerencial de KPIs exclusivo del Administrador de TI
+                .requestMatchers("/ti/dashboard/**").hasRole("ADMINISTRADOR_TI")
+                // RF-07, RF-08, RF-52 y RF-53: Bandeja TI, Inventario y Exportación de Reportes
                 .requestMatchers("/ti/**").hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
                 .requestMatchers(
                         "/mis-tickets/**",

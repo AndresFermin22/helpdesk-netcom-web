@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valforyen — Página No Encontrada (404) | NETCOM Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:if="${navAutenticado}" th:replace="~{fragments/navbar :: navbar('Página No Encontrada')}"></header>
+
+    <main class="auth-center-page">
+        <section class="auth-card auth-card--compact" style="text-align: center;">
+            <div class="auth-card__body">
+                <div class="auth-card__icon" aria-hidden="true">404</div>
+                <h1 class="auth-card__title">Página No Encontrada</h1>
+                <p class="auth-card__subtitle">
+                    El recurso o la dirección solicitada no existe o fue movida dentro de la plataforma.
+                </p>
+                <div class="form-footer-actions" style="justify-content: center; margin-top: 1.25rem;">
+                    <a class="btn btn-primary" th:href="${navAutenticado} ? @{${navRutaInicio}} : @{/login}">
+                        Volver al Inicio
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Expediente ' + ${ticket.codigoTicket} + ' | NETCOM Soporte TI'">
-        Expediente de Ticket | NETCOM Soporte TI
+    <title th:text="'Valforyen — Expediente ' + ${ticket.codigoTicket} + ' | NETCOM Help Desk'">
+        Valforyen — Expediente de Ticket | NETCOM Help Desk
     </title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
@@ -67,6 +67,19 @@
                             Reportado el <strong th:text="${#temporals.format(ticket.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">fecha</strong>
                             por <strong th:text="${ticket.solicitante.nombresApellidos}">Solicitante</strong>
                             (<span th:text="${ticket.sede.nombre}">Sede</span> &bull; <span th:text="${ticket.area.nombre}">Área</span>)
+                            <span th:if="${ticket.equipo != null}">
+                                &mdash; Equipo vinculado:
+                                <a th:if="${expediente.esPersonalTi}"
+                                   class="cell-code"
+                                   th:href="@{/ti/inventario/{eqId}(eqId=${ticket.equipo.id})}"
+                                   th:text="${ticket.equipo.codigoActivo} + ' (' + ${ticket.equipo.hostname} + ')'">
+                                    EQ-0001
+                                </a>
+                                <strong th:if="${!expediente.esPersonalTi}"
+                                        th:text="${ticket.equipo.codigoActivo} + ' (' + ${ticket.equipo.hostname} + ')'">
+                                    EQ-0001
+                                </strong>
+                            </span>
                         </p>
                     </div>
 
@@ -91,7 +104,7 @@
 
                     <!-- Motivo de anulación (RF-37) -->
                     <div class="ticket-section" th:if="${ticket.estado.name() == 'ANULADO'}">
-                        <h2 class="ticket-section__title">Anulación Administrativa (RF-37)</h2>
+                        <h2 class="ticket-section__title">Anulación Administrativa</h2>
                         <div class="alert alert-danger" style="margin-bottom: 0;">
                             <strong>Motivo registrado:</strong>
                             <span th:text="${ticket.motivoAnulacion}">Motivo</span>
@@ -132,14 +145,14 @@
                                 class="form-control"
                                 type="file"
                                 name="archivoEvidencia"
-                                accept=".jpg,.jpeg,.png,.pdf"
+                                accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                                 required>
                             <button type="submit" class="btn btn-outline btn-sm">
                                 + Adjuntar Evidencia
                             </button>
                         </form>
                         <span class="form-hint" th:if="${expediente.puedeComentar}">
-                            Formatos permitidos: .jpg, .jpeg, .png o .pdf | Máximo 5,00 MB (validación Magic Bytes).
+                            Formatos permitidos: .jpg, .jpeg, .png o .pdf | Tamaño máximo 5,00 MB con verificación automática de seguridad.
                         </span>
                     </div>
                 </section>
@@ -150,10 +163,10 @@
                         <div>
                             <h2 class="card__title">Historial de Comentarios y Notas</h2>
                             <p class="card__subtitle" th:if="${expediente.esPersonalTi}">
-                                Las notas marcadas como internas solo son visibles para el personal de Soporte TI (RF-35).
+                                Las notas marcadas como internas son visibles únicamente para el personal de Soporte TI.
                             </p>
                             <p class="card__subtitle" th:if="${!expediente.esPersonalTi}">
-                                Seguimiento cronológico de avances y comunicación pública con Soporte TI (RF-25).
+                                Seguimiento cronológico de avances y comunicación pública con Soporte TI.
                             </p>
                         </div>
                         <span class="badge badge--indigo">
@@ -216,7 +229,7 @@
                             </p>
                             <label class="checkbox-label" for="chkConfirmarInfo" style="color: #78350F; font-weight: 700;">
                                 <input type="checkbox" id="chkConfirmarInfo" name="confirmarEntregaInfo" value="true" checked>
-                                <span>Confirmar entrega de información solicitada (RF-26)</span>
+                                <span>Confirmar entrega de información solicitada</span>
                             </label>
                         </div>
 
@@ -234,7 +247,7 @@
                         <div>
                             <h2 class="card__title">&iquest;Persiste el incidente? Reabrir Ticket</h2>
                             <p class="card__subtitle">
-                                Puede reabrir este ticket resuelto dentro de los 5 días calendario posteriores al cierre indicando el motivo (RF-27).
+                                Puede reabrir este ticket resuelto dentro de los 5 días calendario posteriores al cierre indicando el motivo.
                             </p>
                         </div>
                         <span class="badge badge--indigo">Plazo vigente</span>
@@ -260,7 +273,7 @@
                 </section>
 
                 <div class="alert alert-info" th:if="${expediente.plazoReaperturaVencido}">
-                    El plazo máximo de 5 días calendario para reabrir este ticket resuelto ya ha vencido (RF-27). Si presenta un nuevo inconveniente, registre un nuevo ticket.
+                    El plazo máximo de 5 días calendario para reabrir este ticket resuelto ya ha vencido. Si presenta un nuevo inconveniente, registre un nuevo ticket.
                 </div>
             </div>
 
@@ -295,6 +308,22 @@
                             </span>
                         </div>
                         <div class="baja-summary__row">
+                            <span class="baja-summary__label">Equipo Vinculado</span>
+                            <span class="baja-summary__value">
+                                <a th:if="${ticket.equipo != null and expediente.esPersonalTi}"
+                                   class="cell-code"
+                                   th:href="@{/ti/inventario/{eqId}(eqId=${ticket.equipo.id})}"
+                                   th:text="${ticket.equipo.codigoActivo} + ' - ' + ${ticket.equipo.hostname}">
+                                    EQ-0001
+                                </a>
+                                <span th:if="${ticket.equipo != null and !expediente.esPersonalTi}"
+                                      th:text="${ticket.equipo.codigoActivo} + ' - ' + ${ticket.equipo.hostname}">
+                                    EQ-0001
+                                </span>
+                                <span th:if="${ticket.equipo == null}">Sin equipo vinculado</span>
+                            </span>
+                        </div>
+                        <div class="baja-summary__row">
                             <span class="baja-summary__label">Prioridad Sugerida</span>
                             <span class="baja-summary__value" th:text="${ticket.prioridadSugerida.name()}">MEDIA</span>
                         </div>
@@ -311,11 +340,28 @@
                             <span class="baja-summary__value"
                                   th:text="${#temporals.format(ticket.fechaAsignacion, 'dd/MM/yyyy hh:mm a')}">fecha</span>
                         </div>
+                        <div class="baja-summary__row" th:if="${ticket.fechaPrimeraRespuesta != null}">
+                            <span class="baja-summary__label">Primera Respuesta</span>
+                            <span class="baja-summary__value"
+                                  th:text="${#temporals.format(ticket.fechaPrimeraRespuesta, 'dd/MM/yyyy hh:mm a')}">fecha</span>
+                        </div>
                         <div class="baja-summary__row" th:if="${ticket.fechaLimiteSla != null}">
                             <span class="baja-summary__label">Límite SLA</span>
                             <span class="baja-summary__value"
                                   th:text="${#temporals.format(ticket.fechaLimiteSla, 'dd/MM/yyyy hh:mm a')}">fecha</span>
                         </div>
+                    </div>
+
+                    <!-- Exportación de Hoja de Vida Individual del Ticket (Solo TI - RF-53) -->
+                    <div class="expediente-export-actions" th:if="${expediente.esPersonalTi}">
+                        <a class="btn btn-pdf btn-sm"
+                           th:href="@{/ti/reportes/tickets/{id}/hoja-vida(id=${ticket.id},formato='PDF')}">
+                            Hoja de Vida PDF
+                        </a>
+                        <a class="btn btn-excel btn-sm"
+                           th:href="@{/ti/reportes/tickets/{id}/hoja-vida(id=${ticket.id},formato='XLSX')}">
+                            Hoja de Vida Excel
+                        </a>
                     </div>
                 </section>
 
@@ -326,7 +372,7 @@
 
                     <!-- 1. Asignación / Reasignación (RF-31) -->
                     <div class="ti-action-block">
-                        <h3 class="ti-action-block__title">1. Asignación de Técnico (RF-31)</h3>
+                        <h3 class="ti-action-block__title">1. Asignación de Técnico</h3>
                         <form th:action="@{/tickets/{id}/asignar(id=${ticket.id})}" method="post" class="ti-mini-form">
                             <select class="form-control" name="tecnicoId" required>
                                 <option value="">Seleccione técnico activo...</option>
@@ -349,9 +395,29 @@
                         </form>
                     </div>
 
+                    <!-- Vínculo de Equipo del Inventario (RF-33 / RF-51) -->
+                    <div class="ti-action-block">
+                        <h3 class="ti-action-block__title">Equipo del Inventario</h3>
+                        <form th:action="@{/tickets/{id}/equipo(id=${ticket.id})}" method="post" class="ti-mini-form">
+                            <select class="form-control" name="equipoId">
+                                <option value="">Sin equipo vinculado</option>
+                                <option
+                                    th:each="equipoItem : ${equiposDisponibles}"
+                                    th:value="${equipoItem.id}"
+                                    th:text="${equipoItem.codigoActivo} + ' - ' + ${equipoItem.hostname} + ' (' + ${equipoItem.sede.nombre} + ')'"
+                                    th:selected="${ticket.equipo != null and ticket.equipo.id == equipoItem.id}">
+                                    EQ-0001
+                                </option>
+                            </select>
+                            <button type="submit" class="btn-outline btn-block btn-sm">
+                                Guardar Equipo Vinculado
+                            </button>
+                        </form>
+                    </div>
+
                     <!-- 2. Cambio de Prioridad Justificado (RF-32) -->
                     <div class="ti-action-block">
-                        <h3 class="ti-action-block__title">2. Ajustar Prioridad y SLA (RF-32)</h3>
+                        <h3 class="ti-action-block__title">2. Ajustar Prioridad y SLA</h3>
                         <form th:action="@{/tickets/{id}/prioridad(id=${ticket.id})}" method="post" class="ti-mini-form">
                             <select class="form-control" name="nuevaPrioridad" required>
                                 <option
@@ -375,9 +441,35 @@
                         </form>
                     </div>
 
+                    <!-- Ajuste Auditado de Categoría Técnica (RF-32) -->
+                    <div class="ti-action-block">
+                        <h3 class="ti-action-block__title">Corregir Categoría Técnica</h3>
+                        <form th:action="@{/tickets/{id}/categoria(id=${ticket.id})}" method="post" class="ti-mini-form">
+                            <select class="form-control" name="nuevaCategoria" required>
+                                <option
+                                    th:each="catItem : ${categorias}"
+                                    th:value="${catItem}"
+                                    th:text="${catItem}"
+                                    th:selected="${ticket.categoria == catItem}">
+                                    Categoría
+                                </option>
+                            </select>
+                            <textarea
+                                class="form-control"
+                                name="motivoCambio"
+                                rows="2"
+                                maxlength="300"
+                                placeholder="Motivo obligatorio del cambio de categoría..."
+                                required></textarea>
+                            <button type="submit" class="btn-outline btn-block btn-sm">
+                                Actualizar Categoría
+                            </button>
+                        </form>
+                    </div>
+
                     <!-- 3. Cambio de Estado Operativo según Matriz (RF-34) -->
                     <div class="ti-action-block" th:if="${!#lists.isEmpty(expediente.estadosManualesPermitidos)}">
-                        <h3 class="ti-action-block__title">3. Cambiar Estado Operativo (RF-34)</h3>
+                        <h3 class="ti-action-block__title">3. Cambiar Estado Operativo</h3>
                         <form th:action="@{/tickets/{id}/estado(id=${ticket.id})}" method="post" class="ti-mini-form">
                             <select class="form-control" name="nuevoEstado" required>
                                 <option
@@ -395,7 +487,7 @@
 
                     <!-- 4. Resolver Ticket con Solución Obligatoria (RF-36) -->
                     <div class="ti-action-block ti-action-block--resolve" th:if="${expediente.puedeResolver}">
-                        <h3 class="ti-action-block__title">4. Resolver Ticket (RF-36)</h3>
+                        <h3 class="ti-action-block__title">4. Resolver Ticket</h3>
                         <form th:action="@{/tickets/{id}/resolver(id=${ticket.id})}"
                               method="post"
                               class="ti-mini-form"
@@ -414,12 +506,12 @@
 
                     <div class="alert alert-info" style="margin: 0.85rem 0 0; font-size: 0.82rem;"
                          th:if="${!expediente.puedeResolver and ticket.estado.name() == 'ABIERTO'}">
-                        Para resolver este ticket, primero debe asignarlo o pasarlo a estado <strong>EN PROCESO</strong> (RF-34).
+                        Para resolver este ticket, primero debe asignarlo o pasarlo a estado <strong>EN PROCESO</strong>.
                     </div>
 
                     <!-- 5. Anulación Administrativa (EXCLUSIVO ADMINISTRADOR_TI — RF-07, RF-08, RF-37) -->
                     <div class="ti-action-block ti-action-block--danger" th:if="${expediente.puedeAnular}">
-                        <h3 class="ti-action-block__title" style="color: #B91C1C;">5. Anular Ticket (Solo Admin TI - RF-37)</h3>
+                        <h3 class="ti-action-block__title" style="color: #B91C1C;">5. Anular Ticket (Solo Administrador TI)</h3>
                         <form th:action="@{/tickets/{id}/anular(id=${ticket.id})}"
                               method="post"
                               class="ti-mini-form"
@@ -440,5 +532,7 @@
             </aside>
         </div>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

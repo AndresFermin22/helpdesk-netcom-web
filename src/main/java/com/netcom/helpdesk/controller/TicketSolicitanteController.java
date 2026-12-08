@@ -1,5 +1,6 @@
 package com.netcom.helpdesk.controller;
 
+import com.netcom.helpdesk.dto.PaginaResultado;
 import com.netcom.helpdesk.dto.TicketRegistroFormDto;
 import com.netcom.helpdesk.entity.EstadoTicket;
 import com.netcom.helpdesk.entity.PrioridadTicket;
@@ -12,7 +13,9 @@ import com.netcom.helpdesk.service.TicketService.ResumenTicketResultado;
 import com.netcom.helpdesk.service.ValidadorArchivosService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -48,22 +51,44 @@ public class TicketSolicitanteController {
             @RequestParam(value = "q", required = false) String q,
             @RequestParam(value = "estado", required = false) EstadoTicket estado,
             @RequestParam(value = "prioridad", required = false) PrioridadTicket prioridad,
+            @RequestParam(value = "fechaInicio", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+            @RequestParam(value = "fechaFin", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin,
+            @RequestParam(value = "page", required = false, defaultValue = "1") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "25") Integer size,
             Authentication authentication,
             Model model) {
+
+        LocalDate inicioEfectivo = fechaInicio;
+        LocalDate finEfectivo = fechaFin;
+        if (inicioEfectivo != null && finEfectivo != null && inicioEfectivo.isAfter(finEfectivo)) {
+            LocalDate tmp = inicioEfectivo;
+            inicioEfectivo = finEfectivo;
+            finEfectivo = tmp;
+        }
 
         BandejaPersonalResultado bandeja = ticketService.listarBandejaSolicitante(
                 authentication.getName(),
                 q,
                 estado,
-                prioridad
+                prioridad,
+                inicioEfectivo,
+                finEfectivo
         );
+        PaginaResultado<Ticket> pagina = PaginaResultado.paginar(bandeja.tickets(), page, size);
 
         model.addAttribute("bandeja", bandeja);
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("ticketsPagina", pagina.contenido());
         model.addAttribute("estados", EstadoTicket.values());
         model.addAttribute("prioridades", PrioridadTicket.values());
         model.addAttribute("filtroQ", q == null ? "" : q);
         model.addAttribute("filtroEstado", estado);
         model.addAttribute("filtroPrioridad", prioridad);
+        model.addAttribute("filtroFechaInicio", inicioEfectivo);
+        model.addAttribute("filtroFechaFin", finEfectivo);
+        model.addAttribute("filtroSize", pagina.tamanoPagina());
         return "solicitante/mis-tickets";
     }
 

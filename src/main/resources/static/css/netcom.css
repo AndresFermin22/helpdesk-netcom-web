@@ -60,106 +60,145 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   Barra Superior Corporativa (fragments/navbar.html)
+   Barra Superior Corporativa en 2 Niveles (fragments/navbar.html)
    ========================================================================== */
 .netcom-navbar {
-    background-color: var(--netcom-indigo);
-    color: #FFFFFF;
-    padding: 0.75rem 1.5rem;
-    box-shadow: 0 2px 10px rgba(31, 43, 112, 0.18);
+    box-shadow: 0 2px 10px rgba(31, 43, 112, 0.10);
 }
 
-.netcom-navbar__inner {
-    max-width: 1200px;
+.netcom-navbar__top {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    padding: 0.7rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.netcom-navbar__top-inner {
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.25rem;
+    gap: 12px 16px;
 }
 
 .netcom-navbar__brand {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.9rem;
+    flex: 1 1 290px;
+    min-width: 0;
+}
+
+.netcom-navbar__titles {
     min-width: 0;
 }
 
 .netcom-navbar__logo-box {
-    background-color: #FFFFFF;
-    border-radius: 6px;
-    padding: 0.25rem 0.55rem;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 4px 10px;
+    border-radius: 8px;
+    height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    text-decoration: none;
+}
+
+.netcom-navbar__logo-box:hover,
+.netcom-navbar__logo-box:focus-visible {
+    background: #FFFFFF;
+    text-decoration: none;
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 2px;
 }
 
 .netcom-navbar__logo {
     height: 32px;
     width: auto;
+    object-fit: contain;
     display: block;
 }
 
+/*
+ * Clase opcional para renderizar el logotipo completamente blanco sobre #2B3990
+ * sin placa de fondo (aplicar .logo-mono a la etiqueta <img> y background: transparent en .netcom-navbar__logo-box):
+ *
+ * .logo-mono {
+ *     filter: brightness(0) invert(1);
+ * }
+ */
+
 .netcom-navbar__title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.04rem;
     font-weight: 700;
     color: #FFFFFF;
     letter-spacing: 0.01em;
+    line-height: 1.25;
 }
 
 .netcom-navbar__subtitle {
-    margin: 0;
-    font-size: 0.78rem;
+    margin: 0.1rem 0 0;
+    font-size: 0.76rem;
     color: #D2E1F5;
+    line-height: 1.3;
 }
 
 .netcom-navbar__user {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.75rem 1rem;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
 .netcom-navbar__identity {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    line-height: 1.25;
+    line-height: 1.2;
+    padding: 0 0.25rem;
 }
 
 .netcom-navbar__name {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: #FFFFFF;
+    white-space: nowrap;
 }
 
 .netcom-navbar__role {
     display: inline-block;
-    margin-top: 0.15rem;
-    padding: 0.12rem 0.5rem;
+    margin-top: 0.16rem;
+    padding: 0.12rem 0.52rem;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.18);
     color: #EAF4FF;
+    white-space: nowrap;
 }
 
 .netcom-logout-form {
     margin: 0;
+    flex-shrink: 0;
 }
 
 .btn-logout {
     background-color: rgba(255, 255, 255, 0.14);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.38);
     border-radius: 6px;
-    padding: 0.48rem 0.9rem;
-    font-size: 0.85rem;
+    padding: 0.45rem 0.88rem;
+    font-size: 0.83rem;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -168,6 +207,18 @@ a:focus-visible {
     background-color: rgba(255, 255, 255, 0.26);
     border-color: #FFFFFF;
     outline: none;
+}
+
+/* Nivel inferior: Sub-barra de navegación corporativa */
+.netcom-navbar__subnav {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #DCE8F0;
+    padding: 0 1.5rem;
+}
+
+.netcom-navbar__subnav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
 }
 
 /* ==========================================================================
@@ -597,30 +648,49 @@ a:focus-visible {
 
 
 /* ==========================================================================
-   Navegación TI en Barra Superior y Enlaces Secundarios
+   Navegación en Sub-barra Corporativa y Enlaces Secundarios
    ========================================================================== */
 .netcom-navbar__links {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
+    align-items: stretch;
+    gap: 8px;
 }
 
 .netcom-nav-link {
-    color: #EAF4FF;
+    display: inline-flex;
+    align-items: center;
+    color: var(--netcom-indigo);
     font-size: 0.88rem;
     font-weight: 600;
-    padding: 0.42rem 0.85rem;
-    border-radius: 6px;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    padding: 0.68rem 0.95rem;
+    border-bottom: 3px solid transparent;
+    border-radius: 6px 6px 0 0;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .netcom-nav-link:hover,
 .netcom-nav-link:focus-visible {
-    background-color: rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
+    background-color: #F1F6FB;
+    color: var(--netcom-indigo);
+    border-bottom-color: rgba(0, 149, 217, 0.45);
     text-decoration: none;
     outline: none;
+}
+
+.netcom-nav-link--active {
+    color: var(--netcom-indigo);
+    font-weight: 700;
+    background-color: #F4F9FB;
+    border-bottom-color: var(--netcom-green);
+}
+
+.netcom-nav-link--active:hover,
+.netcom-nav-link--active:focus-visible {
+    background-color: #EEF7E8;
+    border-bottom-color: var(--netcom-green);
 }
 
 .module-item__action {
@@ -994,11 +1064,12 @@ a:focus-visible {
 .btn-nav-profile {
     background-color: rgba(0, 149, 217, 0.25);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.38);
     border-radius: 6px;
     padding: 0.45rem 0.85rem;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     font-weight: 600;
+    white-space: nowrap;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -1646,11 +1717,12 @@ a:focus-visible {
     gap: 0.45rem;
     background-color: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.32);
     border-radius: 6px;
-    padding: 0.42rem 0.75rem;
-    font-size: 0.84rem;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.83rem;
     font-weight: 600;
+    white-space: nowrap;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -2050,5 +2122,911 @@ a:focus-visible {
 
     .filter-form__field--wide {
         grid-column: span 1;
+    }
+}
+
+
+/* ==========================================================================
+   Fase 6: Inventario de Equipos, Estados de Sincronización y Ficha Hardware
+   ========================================================================== */
+.sync-pill {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sync-pill--ok {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.sync-pill--pendiente {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.sync-pill--warn {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.sync-pill--error {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.sync-pill--interrupcion {
+    background-color: #FFEDD5;
+    color: #C2410C;
+}
+
+.hw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem;
+}
+
+
+
+/* ==========================================================================
+   Fase 7: Dashboard Gerencial de KPIs, Gráficas CSS y Exportación (RF-52..57)
+   ========================================================================== */
+.toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+}
+
+.filter-form--dashboard {
+    grid-template-columns: repeat(3, minmax(170px, 1fr)) auto;
+}
+
+.filter-form--export {
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+}
+
+.filter-form__field--checkbox {
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 0.45rem;
+}
+
+.checkbox-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--netcom-text);
+    cursor: pointer;
+}
+
+.kpi-grid--dashboard {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    margin-top: 1.25rem;
+}
+
+.kpi-box--storage {
+    background-color: #F0F9FF;
+    border-color: #BAE6FD;
+    color: #0369A1;
+}
+
+.kpi-box__number--sm {
+    font-size: 1.55rem;
+}
+
+.kpi-box__meta {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--netcom-muted);
+    font-weight: 500;
+}
+
+.dashboard-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.bar-chart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.bar-chart-item__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-bottom: 0.28rem;
+    font-size: 0.86rem;
+}
+
+.bar-chart-item__label {
+    font-weight: 600;
+    color: var(--netcom-text);
+    word-break: break-word;
+}
+
+.bar-chart-item__value {
+    font-size: 0.82rem;
+    color: var(--netcom-muted);
+    white-space: nowrap;
+}
+
+.bar-track {
+    width: 100%;
+    height: 11px;
+    background-color: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    min-width: 2px;
+    transition: width 0.25s ease;
+}
+
+.bar-fill--indigo {
+    background-color: var(--netcom-indigo);
+}
+
+.bar-fill--cyan {
+    background-color: var(--netcom-cyan);
+}
+
+.bar-fill--green {
+    background-color: #8BC53F;
+}
+
+.bar-fill--amber {
+    background-color: #F59E0B;
+}
+
+.bar-fill--warn {
+    background-color: #EA580C;
+}
+
+.bar-fill--danger {
+    background-color: #DC2626;
+}
+
+.empty-inline {
+    margin: 0.9rem 0 0;
+    padding: 0.9rem 1rem;
+    background-color: #F8FAFC;
+    border: 1px dashed var(--netcom-border);
+    border-radius: 6px;
+    color: var(--netcom-muted);
+    font-size: 0.88rem;
+}
+
+/* Reportes y pestañas */
+.report-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+    border-bottom: 2px solid var(--netcom-border);
+    padding-bottom: 0.65rem;
+}
+
+.report-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--netcom-muted);
+    background-color: #F1F5F9;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.report-tab:hover {
+    color: var(--netcom-indigo);
+    background-color: #E0F2FE;
+}
+
+.report-tab--active {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+.report-tab--active:hover {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+.report-tab__count {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.export-panel {
+    margin-top: 1.25rem;
+}
+
+.export-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    background-color: #F4F9FB;
+    border: 1px solid #D5E8F2;
+    border-left: 4px solid var(--netcom-cyan);
+    border-radius: 8px;
+    margin-bottom: 1.15rem;
+}
+
+.export-banner__title {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.export-banner__desc {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--netcom-muted);
+    max-width: 760px;
+}
+
+.export-count-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 120px;
+    padding: 0.55rem 0.9rem;
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+.export-count-pill__num {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--netcom-indigo);
+    line-height: 1.1;
+}
+
+.export-count-pill__lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--netcom-muted);
+}
+
+.export-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.export-actions-bar__left,
+.export-actions-bar__right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
+}
+
+.btn-excel {
+    background-color: #8BC53F;
+    color: #FFFFFF;
+    border: 1px solid #79B032;
+    font-weight: 700;
+}
+
+.btn-excel:hover {
+    background-color: #77AE31;
+    color: #FFFFFF;
+}
+
+.btn-pdf {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+    border: 1px solid #202C75;
+    font-weight: 700;
+}
+
+.btn-pdf:hover {
+    background-color: #202C75;
+    color: #FFFFFF;
+}
+
+/* Confirmación de Exportación (PanelInformeExportado) */
+.confirm-export-card {
+    max-width: 680px;
+    margin: 1.5rem auto;
+    text-align: center;
+    padding: 2rem 1.75rem;
+}
+
+.confirm-export-card__icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background-color: #ECFCCB;
+    border: 2px solid #8BC53F;
+    color: #4D7C0F;
+    font-size: 2rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-export-card__title {
+    margin: 0 0 0.4rem;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--netcom-indigo);
+}
+
+.confirm-export-card__subtitle {
+    margin: 0 auto 1.35rem;
+    max-width: 540px;
+    font-size: 0.92rem;
+    color: var(--netcom-muted);
+    line-height: 1.5;
+}
+
+.confirm-export-summary {
+    text-align: left;
+    background-color: #F8FAFC;
+    border: 1px solid var(--netcom-border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.45rem;
+}
+
+.confirm-export-summary__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 0.9rem;
+}
+
+.confirm-export-summary__row:last-child {
+    border-bottom: none;
+}
+
+.confirm-export-summary__label {
+    font-weight: 700;
+    color: var(--netcom-muted);
+}
+
+.confirm-export-summary__value {
+    font-weight: 600;
+    color: var(--netcom-text);
+    text-align: right;
+}
+
+.confirm-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.confirm-export-hint {
+    margin: 1.15rem 0 0;
+    font-size: 0.8rem;
+    color: var(--netcom-muted);
+}
+
+.badge--green {
+    background-color: #ECFCCB;
+    color: #3F6212;
+}
+
+@media (max-width: 980px) {
+    .dashboard-grid-2col {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-form--dashboard {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .filter-form--dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .export-actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+
+/* ==========================================================================
+   Auditoría Integral y Pulido Pre-Fase 8:
+   Marca Valforyen, Footer, Paginación (RNF-05), Gráfico Mensual y Móvil (360-430px)
+   ========================================================================== */
+body {
+    overflow-x: clip;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.login-card__brand-subtitle {
+    margin: 0.35rem 0 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+}
+
+.login-privacy-note {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid #E2E8F0;
+    font-size: 0.74rem;
+    color: var(--netcom-muted);
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* Pie de página institucional */
+.netcom-footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--netcom-border);
+    background-color: #FFFFFF;
+}
+
+.netcom-footer__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.95rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+}
+
+.netcom-footer__brand {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--netcom-indigo);
+    font-weight: 500;
+}
+
+.netcom-footer__privacy {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--netcom-muted);
+}
+
+/* Barra de paginación (RNF-05) */
+.pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.pagination-bar__info {
+    font-size: 0.84rem;
+    color: var(--netcom-muted);
+}
+
+.pagination-bar__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    padding: 0.38rem 0.68rem;
+    border-radius: 6px;
+    border: 1px solid var(--netcom-border);
+    background-color: #FFFFFF;
+    color: var(--netcom-indigo);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.page-btn:hover {
+    background-color: #E0F2FE;
+    border-color: var(--netcom-cyan);
+}
+
+.page-btn--active {
+    background-color: var(--netcom-indigo);
+    border-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+.page-btn--active:hover {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+/* Acciones de hoja de vida y bloques de resolución / anulación */
+.expediente-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.expediente-export-actions .btn {
+    flex: 1 1 120px;
+    text-align: center;
+}
+
+.ti-action-block--resolve {
+    padding: 0.85rem;
+    background-color: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 8px;
+}
+
+.ti-action-block--danger {
+    padding: 0.85rem;
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+}
+
+/* Gráfico comparativo mensual (RF-57) */
+.monthly-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--netcom-muted);
+}
+
+.monthly-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.legend-dot--indigo {
+    background-color: var(--netcom-indigo);
+}
+
+.legend-dot--cyan {
+    background-color: var(--netcom-cyan);
+}
+
+.legend-dot--green {
+    background-color: #8BC53F;
+}
+
+.monthly-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 1rem;
+}
+
+.monthly-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: center;
+}
+
+.monthly-row__label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.monthly-row__bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+}
+
+.monthly-bar-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.monthly-bar-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--netcom-text);
+    text-align: right;
+}
+
+/* Prevención de desbordamientos en grids/flex y textos largos (móvil + zoom 150%) */
+.filter-form__field,
+.form-group,
+.profile-stack,
+.readonly-field,
+.bar-chart-item__label,
+.netcom-navbar__brand > div,
+.ticket-main-col,
+.ticket-side-col {
+    min-width: 0;
+}
+
+.inline-upload-form input[type="file"] {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.ticket-desc-box__text,
+.comment-card__body,
+.evidencia-list__item,
+.baja-summary__value,
+.confirm-export-summary__value,
+.notif-item__message {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.bar-chart-item__head {
+    flex-wrap: wrap;
+}
+
+.hw-grid,
+.modules-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+
+/* Corrección de cascada bajo 680px para formularios de filtros */
+@media (max-width: 680px) {
+    .filter-form--global,
+    .filter-form--export,
+    .filter-form--tickets {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-block.btn-approve,
+    .btn-block.btn-reject {
+        white-space: normal;
+    }
+}
+
+/* Adaptación fluida de cabecera en zoom 125%-150% (1092px/910px en 1366px) y tablets */
+@media (max-width: 1180px) {
+    .netcom-navbar__top {
+        padding: 0.7rem 1rem;
+    }
+
+    .netcom-navbar__top-inner {
+        gap: 0.7rem 1rem;
+    }
+
+    .netcom-navbar__user {
+        margin-left: auto;
+        gap: 10px;
+    }
+
+    .netcom-navbar__subnav {
+        padding: 0 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .netcom-navbar__top-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .netcom-navbar__user {
+        width: 100%;
+        flex-wrap: wrap;
+        margin-left: 0;
+        justify-content: flex-start;
+        padding-top: 0.6rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        gap: 0.55rem 0.75rem;
+    }
+
+    .netcom-navbar__identity {
+        align-items: flex-start;
+        padding: 0;
+        margin-right: auto;
+    }
+
+    .netcom-navbar__links {
+        gap: 4px;
+        padding: 0.25rem 0;
+    }
+
+    .netcom-nav-link {
+        padding: 0.52rem 0.75rem;
+        font-size: 0.84rem;
+    }
+}
+
+/* Breakpoint móvil dedicado para técnicos en campo (360px - 430px) */
+@media (max-width: 480px) {
+    .page-container {
+        padding: 1rem 0.65rem 1.75rem;
+    }
+
+    .card {
+        padding: 1rem 0.9rem;
+    }
+
+    .auth-center-page {
+        padding: 1rem 0.65rem;
+    }
+
+    .auth-card__body,
+    .confirm-export-card {
+        padding: 1.25rem 1rem;
+    }
+
+    .login-card__brand,
+    .login-card__form-panel {
+        padding: 1.35rem 1.1rem;
+    }
+
+    .netcom-navbar__top {
+        padding: 0.65rem 0.75rem;
+    }
+
+    .netcom-navbar__brand {
+        gap: 0.65rem;
+    }
+
+    .netcom-navbar__logo-box {
+        height: 38px;
+        padding: 3px 8px;
+    }
+
+    .netcom-navbar__logo {
+        height: 28px;
+    }
+
+    .netcom-navbar__title {
+        font-size: 0.95rem;
+    }
+
+    .netcom-navbar__subtitle {
+        font-size: 0.71rem;
+    }
+
+    .netcom-navbar__user {
+        gap: 0.45rem 0.55rem;
+    }
+
+    .netcom-navbar__identity {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        order: -1;
+    }
+
+    .btn-nav-notif,
+    .btn-nav-profile,
+    .btn-logout {
+        padding: 0.38rem 0.65rem;
+        font-size: 0.78rem;
+    }
+
+    .netcom-navbar__subnav {
+        padding: 0 0.65rem;
+    }
+
+    .netcom-navbar__links {
+        width: 100%;
+        gap: 4px;
+    }
+
+    .netcom-nav-link {
+        padding: 0.46rem 0.62rem;
+        font-size: 0.79rem;
+    }
+
+    .kpi-grid,
+    .kpi-grid--global,
+    .kpi-grid--dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .kpi-box {
+        padding: 0.75rem 0.55rem;
+    }
+
+    .kpi-box__number {
+        font-size: 1.45rem;
+    }
+
+    .kpi-box__number--sm {
+        font-size: 1.2rem;
+    }
+
+    .kpi-box__label {
+        font-size: 0.68rem;
+    }
+
+    .filter-form {
+        padding: 0.75rem;
+    }
+
+    .monthly-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+
+    .confirm-export-summary__value {
+        text-align: left;
+    }
+
+    .pagination-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .netcom-footer__inner {
+        padding: 0.85rem 0.75rem;
     }
 }

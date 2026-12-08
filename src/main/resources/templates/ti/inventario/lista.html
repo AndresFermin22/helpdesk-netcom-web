@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valforyen — Inventario de Equipos TI | NETCOM Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Inventario de Equipos TI')}"></header>
+
+    <main class="page-container">
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Operación exitosa.
+        </div>
+
+        <div th:if="${errorOperacion != null}" class="alert alert-danger" role="alert" th:text="${errorOperacion}">
+            Error al consultar inventario.
+        </div>
+
+        <!-- 5 Tarjetas de estado de sincronización (RF-47) -->
+        <section class="kpi-grid kpi-grid--global" aria-label="Resumen de estados de sincronización">
+            <div class="kpi-box kpi-box--green">
+                <span class="kpi-box__number" th:text="${directorio.sincronizadosAlDia}">0</span>
+                <span class="kpi-box__label">Sincronizados al Día</span>
+            </div>
+            <div class="kpi-box kpi-box--blue">
+                <span class="kpi-box__number" th:text="${directorio.auditoriaPendiente}">0</span>
+                <span class="kpi-box__label">Auditoría Pendiente</span>
+            </div>
+            <div class="kpi-box kpi-box--amber">
+                <span class="kpi-box__number" th:text="${directorio.sinComunicacion}">0</span>
+                <span class="kpi-box__label">Sin Comunicación</span>
+            </div>
+            <div class="kpi-box kpi-box--danger">
+                <span class="kpi-box__number" th:text="${directorio.auditoriaConError}">0</span>
+                <span class="kpi-box__label">Auditoría con Error</span>
+            </div>
+            <div class="kpi-box kpi-box--sla">
+                <span class="kpi-box__number" th:text="${directorio.interrupcionReportada}">0</span>
+                <span class="kpi-box__label">Interrupción Reportada</span>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top: 1.25rem;">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Directorio General de Inventario (3 Sedes)</h1>
+                    <p class="card__subtitle">
+                        Control automatizado de hardware, historial de cambios y hoja de vida por computador.
+                    </p>
+                </div>
+                <span class="badge badge--indigo">
+                    Total registrados: <span th:text="${directorio.totalEquipos}">0</span>
+                </span>
+            </div>
+
+            <!-- Filtros combinados -->
+            <form class="filter-form filter-form--global" th:action="@{/ti/inventario}" method="get">
+                <div class="filter-form__field filter-form__field--wide">
+                    <label class="filter-form__label" for="filtroQ">Buscar (código, hostname, serial, IP, CPU, RAM o disco)</label>
+                    <input
+                        class="form-control"
+                        type="text"
+                        id="filtroQ"
+                        name="q"
+                        th:value="${filtroQ}"
+                        placeholder="Ej. EQ-0001, DESKTOP-, 192.168., DDR4, SSD, HDD...">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSedeId">Sede</label>
+                    <select class="form-control" id="filtroSedeId" name="sedeId">
+                        <option value="">Todas las sedes</option>
+                        <option
+                            th:each="s : ${sedes}"
+                            th:value="${s.id}"
+                            th:text="${s.nombre}"
+                            th:selected="${filtroSedeId != null and filtroSedeId == s.id}">
+                            Sede
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroAreaId">Área Clínica</label>
+                    <select class="form-control" id="filtroAreaId" name="areaId">
+                        <option value="">Todas las áreas</option>
+                        <option
+                            th:each="a : ${areas}"
+                            th:value="${a.id}"
+                            th:text="${a.nombre}"
+                            th:attr="data-sede-id=${a.sedeId}"
+                            th:selected="${filtroAreaId != null and filtroAreaId == a.id}">
+                            Área
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroEstado">Estado de Sincronización</label>
+                    <select class="form-control" id="filtroEstado" name="estado">
+                        <option value="">Todos los estados</option>
+                        <option
+                            th:each="e : ${estados}"
+                            th:value="${e.name()}"
+                            th:text="${e.name() == 'SINCRONIZADO_AL_DIA'} ? 'Sincronizado al día' : (${e.name() == 'AUDITORIA_PENDIENTE'} ? 'Auditoría pendiente' : (${e.name() == 'SIN_COMUNICACION'} ? 'Sin comunicación' : (${e.name() == 'AUDITORIA_CON_ERROR'} ? 'Auditoría con error' : 'Interrupción reportada')))"
+                            th:selected="${filtroEstado != null and filtroEstado == e}">
+                            Estado
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSize">Por página</label>
+                    <select class="form-control" id="filtroSize" name="size">
+                        <option value="25" th:selected="${filtroSize == 25}">25 registros</option>
+                        <option value="50" th:selected="${filtroSize == 50}">50 registros</option>
+                        <option value="100" th:selected="${filtroSize == 100}">100 registros</option>
+                    </select>
+                </div>
+
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+                    <a class="btn-outline btn-sm" th:href="@{/ti/inventario}">Limpiar</a>
+                </div>
+            </form>
+
+            <!-- Tabla de equipos -->
+            <div class="table-responsive">
+                <table class="netcom-table">
+                    <thead>
+                        <tr>
+                            <th>Código Activo</th>
+                            <th>Hostname / Red</th>
+                            <th>Sede / Área</th>
+                            <th>Procesador / RAM</th>
+                            <th>Sistema Operativo</th>
+                            <th>Última Auditoría</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(equiposPagina)}">
+                            <td colspan="8" class="table-empty">
+                                No se encontraron equipos en el inventario. Sincronice equipos mediante el Agente Local NETCOM.
+                            </td>
+                        </tr>
+                        <tr th:each="equipoItem : ${equiposPagina}">
+                            <td class="cell-code">
+                                <a th:href="@{/ti/inventario/{id}(id=${equipoItem.id})}" th:text="${equipoItem.codigoActivo}">EQ-0001</a>
+                            </td>
+                            <td>
+                                <strong th:text="${equipoItem.hostname}">PC-URG-01</strong>
+                                <div class="cell-sub">
+                                    IP: <span th:text="${equipoItem.direccionIp}">192.168.1.10</span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong th:text="${equipoItem.sedeNombre}">Clínica Girón</strong>
+                                <div class="cell-sub" th:text="${equipoItem.areaNombre}">Área</div>
+                            </td>
+                            <td>
+                                <div th:text="${equipoItem.procesador}">Intel Core i5</div>
+                                <div class="cell-sub" th:text="${equipoItem.memoriaRam}">16 GB DDR4</div>
+                            </td>
+                            <td th:text="${equipoItem.sistemaOperativo}">Windows 11 Pro</td>
+                            <td>
+                                <span th:if="${equipoItem.ultimaAuditoria != null}"
+                                      th:text="${#temporals.format(equipoItem.ultimaAuditoria, 'dd/MM/yyyy hh:mm a')}">fecha</span>
+                                <span th:if="${equipoItem.ultimaAuditoria == null}" class="cell-sub">Pendiente</span>
+                            </td>
+                            <td>
+                                <span
+                                    class="sync-pill"
+                                    th:classappend="${equipoItem.estadoSincronizacion.name() == 'SINCRONIZADO_AL_DIA'} ? ' sync-pill--ok' : (${equipoItem.estadoSincronizacion.name() == 'AUDITORIA_PENDIENTE'} ? ' sync-pill--pendiente' : (${equipoItem.estadoSincronizacion.name() == 'SIN_COMUNICACION'} ? ' sync-pill--warn' : (${equipoItem.estadoSincronizacion.name() == 'AUDITORIA_CON_ERROR'} ? ' sync-pill--error' : ' sync-pill--interrupcion')))"
+                                    th:text="${equipoItem.estadoSincronizacion.name() == 'SINCRONIZADO_AL_DIA'} ? 'Sincronizado al día' : (${equipoItem.estadoSincronizacion.name() == 'AUDITORIA_PENDIENTE'} ? 'Auditoría pendiente' : (${equipoItem.estadoSincronizacion.name() == 'SIN_COMUNICACION'} ? 'Sin comunicación' : (${equipoItem.estadoSincronizacion.name() == 'AUDITORIA_CON_ERROR'} ? 'Auditoría con error' : 'Interrupción reportada')))">
+                                    Sincronizado al día
+                                </span>
+                            </td>
+                            <td>
+                                <a class="btn-link-edit" th:href="@{/ti/inventario/{id}(id=${equipoItem.id})}">
+                                    Ver Ficha
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación RNF-05 -->
+            <nav class="pagination-bar" aria-label="Paginación de inventario" th:if="${pagina != null and pagina.totalRegistros > 0}">
+                <span class="pagination-bar__info">
+                    Mostrando <strong th:text="${pagina.desdeRegistro}">1</strong>–<strong th:text="${pagina.hastaRegistro}">25</strong>
+                    de <strong th:text="${pagina.totalRegistros}">25</strong> equipo(s)
+                    (Página <span th:text="${pagina.paginaActual}">1</span> de <span th:text="${pagina.totalPaginas}">1</span>)
+                </span>
+                <div class="pagination-bar__controls" th:if="${pagina.totalPaginas > 1}">
+                    <a class="page-btn"
+                       th:if="${pagina.tieneAnterior}"
+                       th:href="@{/ti/inventario(q=${filtroQ},sedeId=${filtroSedeId},areaId=${filtroAreaId},estado=${filtroEstado},size=${filtroSize},page=${pagina.paginaActual - 1})}">
+                        &laquo; Anterior
+                    </a>
+                    <a class="page-btn"
+                       th:each="numPag : ${pagina.paginasVisibles}"
+                       th:classappend="${numPag == pagina.paginaActual} ? ' page-btn--active' : ''"
+                       th:href="@{/ti/inventario(q=${filtroQ},sedeId=${filtroSedeId},areaId=${filtroAreaId},estado=${filtroEstado},size=${filtroSize},page=${numPag})}"
+                       th:text="${numPag}">1</a>
+                    <a class="page-btn"
+                       th:if="${pagina.tieneSiguiente}"
+                       th:href="@{/ti/inventario(q=${filtroQ},sedeId=${filtroSedeId},areaId=${filtroAreaId},estado=${filtroEstado},size=${filtroSize},page=${pagina.paginaActual + 1})}">
+                        Siguiente &raquo;
+                    </a>
+                </div>
+            </nav>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <!-- Script nativo mínimo para filtro dependiente Sede -> Área -->
+    <script>
+        (function () {
+            var selectSede = document.getElementById("filtroSedeId");
+            var selectArea = document.getElementById("filtroAreaId");
+            if (!selectSede || !selectArea) return;
+
+            var opciones = Array.prototype.slice.call(selectArea.options).map(function (opt) {
+                return { value: opt.value, text: opt.text, sedeId: opt.getAttribute("data-sede-id") };
+            });
+
+            function filtrarAreas(preservar) {
+                var sede = selectSede.value;
+                var actual = preservar ? selectArea.value : "";
+                selectArea.innerHTML = "";
+
+                var def = document.createElement("option");
+                def.value = "";
+                def.text = "Todas las áreas";
+                selectArea.appendChild(def);
+
+                opciones.forEach(function (item) {
+                    if (!item.value) return;
+                    if (!sede || item.sedeId === sede) {
+                        var opt = document.createElement("option");
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        opt.setAttribute("data-sede-id", item.sedeId);
+                        if (item.value === actual) opt.selected = true;
+                        selectArea.appendChild(opt);
+                    }
+                });
+            }
+
+            selectSede.addEventListener("change", function () { filtrarAreas(false); });
+            filtrarAreas(true);
+        })();
+    </script>
+</body>
+</html>

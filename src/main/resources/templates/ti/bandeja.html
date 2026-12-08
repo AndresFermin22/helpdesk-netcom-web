@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bandeja Global TI | NETCOM Soporte TI</title>
+    <title>Valforyen — Bandeja Global TI | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -47,7 +47,7 @@
                 <div>
                     <h1 class="card__title">Bandeja Global de Tickets (3 Sedes)</h1>
                     <p class="card__subtitle">
-                        Gestión centralizada de incidentes de Clínica Girón, PAS Nuevo Girón y PAS Malpaso (RF-28 a RF-30).
+                        Gestión centralizada de incidentes de Clínica Girón, PAS Nuevo Girón y PAS Malpaso ordenados por prioridad y fecha.
                     </p>
                 </div>
                 <span class="badge badge--indigo">
@@ -58,14 +58,14 @@
             <!-- Filtros combinados RF-30 -->
             <form class="filter-form filter-form--global" th:action="@{/ti/bandeja}" method="get">
                 <div class="filter-form__field filter-form__field--wide">
-                    <label class="filter-form__label" for="filtroQ">Buscar (ID, asunto o solicitante)</label>
+                    <label class="filter-form__label" for="filtroQ">Buscar (ID, asunto, solicitante o cargo)</label>
                     <input
                         class="form-control"
                         type="text"
                         id="filtroQ"
                         name="q"
                         th:value="${filtroQ}"
-                        placeholder="Ej. TK-0001, impresora, f.lopez...">
+                        placeholder="Ej. TK-0001, impresora, f.lopez, Médico...">
                 </div>
 
                 <div class="filter-form__field">
@@ -139,6 +139,50 @@
                     </select>
                 </div>
 
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroCategoria">Categoría</label>
+                    <select class="form-control" id="filtroCategoria" name="categoria">
+                        <option value="">Todas las categorías</option>
+                        <option
+                            th:each="catItem : ${categorias}"
+                            th:value="${catItem}"
+                            th:text="${catItem}"
+                            th:selected="${filtroCategoria == catItem}">
+                            Categoría
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroCodigoEquipo">Código de Equipo</label>
+                    <input
+                        class="form-control"
+                        type="text"
+                        id="filtroCodigoEquipo"
+                        name="codigoEquipo"
+                        th:value="${filtroCodigoEquipo}"
+                        placeholder="Ej. EQ-0001">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroFechaInicio">Desde</label>
+                    <input class="form-control" type="date" id="filtroFechaInicio" name="fechaInicio" th:value="${filtroFechaInicio}">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroFechaFin">Hasta</label>
+                    <input class="form-control" type="date" id="filtroFechaFin" name="fechaFin" th:value="${filtroFechaFin}">
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSize">Por página</label>
+                    <select class="form-control" id="filtroSize" name="size">
+                        <option value="25" th:selected="${filtroSize == 25}">25 registros</option>
+                        <option value="50" th:selected="${filtroSize == 50}">50 registros</option>
+                        <option value="100" th:selected="${filtroSize == 100}">100 registros</option>
+                    </select>
+                </div>
+
                 <div class="filter-form__checks">
                     <label class="checkbox-label" for="chkSinAsignar">
                         <input type="checkbox" id="chkSinAsignar" name="sinAsignar" value="true" th:checked="${filtroSinAsignar}">
@@ -174,12 +218,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:if="${#lists.isEmpty(bandeja.tickets)}">
+                        <tr th:if="${#lists.isEmpty(ticketsPagina)}">
                             <td colspan="10" class="table-empty">
                                 No se encontraron tickets con los filtros seleccionados.
                             </td>
                         </tr>
-                        <tr th:each="t : ${bandeja.tickets}" th:with="sla=${bandeja.semaforoSlaPorTicket[t.id]}">
+                        <tr th:each="t : ${ticketsPagina}" th:with="sla=${bandeja.semaforoSlaPorTicket[t.id]}">
                             <td class="cell-code">
                                 <a th:href="@{/tickets/{id}(id=${t.id})}" th:text="${t.codigoTicket}">TK-0001</a>
                             </td>
@@ -220,7 +264,7 @@
                                     En tiempo
                                 </span>
                                 <div class="cell-sub" th:if="${t.fechaLimiteSla != null and sla.codigo != 'CERRADO' and sla.codigo != 'ANULADO'}">
-                                    Lím: <span th:text="${#temporals.format(t.fechaLimiteSla, 'dd/MM HH:mm')}">hora</span>
+                                    Lím: <span th:text="${#temporals.format(t.fechaLimiteSla, 'dd/MM/yyyy hh:mm a')}">hora</span>
                                 </div>
                             </td>
                             <td>
@@ -243,8 +287,36 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Paginación RNF-05 -->
+            <nav class="pagination-bar" aria-label="Paginación de bandeja global" th:if="${pagina != null and pagina.totalRegistros > 0}">
+                <span class="pagination-bar__info">
+                    Mostrando <strong th:text="${pagina.desdeRegistro}">1</strong>–<strong th:text="${pagina.hastaRegistro}">25</strong>
+                    de <strong th:text="${pagina.totalRegistros}">25</strong> ticket(s)
+                    (Página <span th:text="${pagina.paginaActual}">1</span> de <span th:text="${pagina.totalPaginas}">1</span>)
+                </span>
+                <div class="pagination-bar__controls" th:if="${pagina.totalPaginas > 1}">
+                    <a class="page-btn"
+                       th:if="${pagina.tieneAnterior}"
+                       th:href="@{/ti/bandeja(q=${filtroQ},estado=${filtroEstado},prioridad=${filtroPrioridad},sedeId=${filtroSedeId},areaId=${filtroAreaId},tecnicoId=${filtroTecnicoId},categoria=${filtroCategoria},codigoEquipo=${filtroCodigoEquipo},fechaInicio=${filtroFechaInicio},fechaFin=${filtroFechaFin},sinAsignar=${filtroSinAsignar},incluirAnulados=${filtroIncluirAnulados},size=${filtroSize},page=${pagina.paginaActual - 1})}">
+                        &laquo; Anterior
+                    </a>
+                    <a class="page-btn"
+                       th:each="numPag : ${pagina.paginasVisibles}"
+                       th:classappend="${numPag == pagina.paginaActual} ? ' page-btn--active' : ''"
+                       th:href="@{/ti/bandeja(q=${filtroQ},estado=${filtroEstado},prioridad=${filtroPrioridad},sedeId=${filtroSedeId},areaId=${filtroAreaId},tecnicoId=${filtroTecnicoId},categoria=${filtroCategoria},codigoEquipo=${filtroCodigoEquipo},fechaInicio=${filtroFechaInicio},fechaFin=${filtroFechaFin},sinAsignar=${filtroSinAsignar},incluirAnulados=${filtroIncluirAnulados},size=${filtroSize},page=${numPag})}"
+                       th:text="${numPag}">1</a>
+                    <a class="page-btn"
+                       th:if="${pagina.tieneSiguiente}"
+                       th:href="@{/ti/bandeja(q=${filtroQ},estado=${filtroEstado},prioridad=${filtroPrioridad},sedeId=${filtroSedeId},areaId=${filtroAreaId},tecnicoId=${filtroTecnicoId},categoria=${filtroCategoria},codigoEquipo=${filtroCodigoEquipo},fechaInicio=${filtroFechaInicio},fechaFin=${filtroFechaFin},sinAsignar=${filtroSinAsignar},incluirAnulados=${filtroIncluirAnulados},size=${filtroSize},page=${pagina.paginaActual + 1})}">
+                        Siguiente &raquo;
+                    </a>
+                </div>
+            </nav>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 
     <!-- Script nativo mínimo para filtro dependiente Sede -> Área -->
     <script>

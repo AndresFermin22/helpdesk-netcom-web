@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valforyen — Reportes y Exportación | NETCOM Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Reportes y Exportación')}"></header>
+
+    <main class="page-container">
+        <section class="card">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Centro de Reportes y Exportación Corporativa</h1>
+                    <p class="card__subtitle">
+                        Genera informes oficiales en <strong>Excel (.xlsx)</strong> y <strong>PDF (.pdf)</strong> con filtros combinados y trazabilidad automática en bitácora.
+                    </p>
+                </div>
+                <div class="toolbar-actions">
+                    <a class="btn-outline btn-sm" th:if="${navEsAdminTi}" th:href="@{/ti/dashboard}">Ir al Dashboard</a>
+                    <a class="btn-outline btn-sm" th:href="@{/ti/bandeja}">Bandeja TI</a>
+                </div>
+            </div>
+
+            <!-- Pestañas de tipo de informe -->
+            <div class="report-tabs" role="tablist" aria-label="Tipo de informe a exportar">
+                <a class="report-tab"
+                   th:classappend="${tabActivo == 'tickets'} ? ' report-tab--active' : ''"
+                   th:href="@{/ti/reportes(tab='tickets')}"
+                   role="tab">
+                    Reporte de Tickets
+                    <span class="report-tab__count" th:text="${totalTicketsCoincidentes}">0</span>
+                </a>
+                <a class="report-tab"
+                   th:classappend="${tabActivo == 'inventario'} ? ' report-tab--active' : ''"
+                   th:href="@{/ti/reportes(tab='inventario')}"
+                   role="tab">
+                    Reporte de Inventario TI
+                    <span class="report-tab__count" th:text="${totalEquiposCoincidentes}">0</span>
+                </a>
+            </div>
+
+            <!-- PANEL 1: EXPORTACIÓN DE TICKETS -->
+            <div class="export-panel" th:if="${tabActivo == 'tickets'}">
+                <div class="export-banner">
+                    <div>
+                        <p class="export-banner__title">Informe Consolidado de Tickets de Soporte TI</p>
+                        <p class="export-banner__desc" th:if="${navEsAdminTi}">
+                            Incluye código, fechas, sede, área, solicitante, cédula, categoría, prioridades, técnico, estado, SLA, equipo y hoja de resumen KPI.
+                        </p>
+                        <p class="export-banner__desc" th:unless="${navEsAdminTi}">
+                            Modo operativo de Ingeniero de Soporte: incluye todos los datos de gestión técnica y protege el número de cédula del solicitante por confidencialidad.
+                        </p>
+                    </div>
+                    <div class="export-count-pill">
+                        <span class="export-count-pill__num" th:text="${totalTicketsCoincidentes}">0</span>
+                        <span class="export-count-pill__lbl">tickets coinciden</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/ti/reportes}" method="get" class="export-form">
+                    <input type="hidden" name="tab" value="tickets">
+                    <input type="hidden" name="tipo" value="TICKETS">
+
+                    <div class="filter-form filter-form--export">
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="fechaInicio">Fecha Inicio</label>
+                            <input class="form-control" type="date" id="fechaInicio" name="fechaInicio" th:value="${filtroFechaInicio}">
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="fechaFin">Fecha Fin</label>
+                            <input class="form-control" type="date" id="fechaFin" name="fechaFin" th:value="${filtroFechaFin}">
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="sedeId">Sede</label>
+                            <select class="form-control" id="sedeId" name="sedeId">
+                                <option value="">Todas las sedes</option>
+                                <option
+                                    th:each="sedeItem : ${sedes}"
+                                    th:value="${sedeItem.id}"
+                                    th:text="${sedeItem.nombre}"
+                                    th:selected="${filtroSedeId != null and filtroSedeId == sedeItem.id}">
+                                    Sede
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="areaId">Área Clínica</label>
+                            <select class="form-control" id="areaId" name="areaId">
+                                <option value="">Todas las áreas</option>
+                                <option
+                                    th:each="areaItem : ${areas}"
+                                    th:value="${areaItem.id}"
+                                    th:text="${areaItem.nombre}"
+                                    th:attr="data-sede-id=${areaItem.sedeId}"
+                                    th:selected="${filtroAreaId != null and filtroAreaId == areaItem.id}">
+                                    Área
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="estado">Estado del Ticket</label>
+                            <select class="form-control" id="estado" name="estado">
+                                <option value="">Todos los estados</option>
+                                <option
+                                    th:each="estItem : ${estadosTicket}"
+                                    th:value="${estItem.name()}"
+                                    th:text="${estItem.name() == 'ABIERTO'} ? 'Abierto' : (${estItem.name() == 'EN_PROCESO'} ? 'En Proceso' : (${estItem.name() == 'PENDIENTE_INFORMACION'} ? 'Pendiente de Información' : (${estItem.name() == 'RESUELTO'} ? 'Resuelto' : (${estItem.name() == 'REABIERTO'} ? 'Reabierto' : 'Anulado'))))"
+                                    th:selected="${filtroEstado != null and filtroEstado == estItem}">
+                                    Estado
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="prioridad">Prioridad Aprobada</label>
+                            <select class="form-control" id="prioridad" name="prioridad">
+                                <option value="">Todas las prioridades</option>
+                                <option
+                                    th:each="prioItem : ${prioridades}"
+                                    th:value="${prioItem.name()}"
+                                    th:text="${prioItem.name()}"
+                                    th:selected="${filtroPrioridad != null and filtroPrioridad == prioItem}">
+                                    Prioridad
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="tecnicoId">Técnico Asignado</label>
+                            <select class="form-control" id="tecnicoId" name="tecnicoId">
+                                <option value="">Todos los técnicos</option>
+                                <option
+                                    th:each="tecItem : ${tecnicos}"
+                                    th:value="${tecItem.id}"
+                                    th:text="${tecItem.nombresApellidos}"
+                                    th:selected="${filtroTecnicoId != null and filtroTecnicoId == tecItem.id}">
+                                    Técnico
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="categoria">Categoría Técnica</label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="">Todas las categorías</option>
+                                <option
+                                    th:each="catItem : ${categorias}"
+                                    th:value="${catItem}"
+                                    th:text="${catItem}"
+                                    th:selected="${filtroCategoria == catItem}">
+                                    Categoría
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="cargo">Cargo del Solicitante</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="cargo"
+                                name="cargo"
+                                th:value="${filtroCargo}"
+                                placeholder="Ej. Médico, Enfermera...">
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="codigoEquipo">Código de Equipo</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="codigoEquipo"
+                                name="codigoEquipo"
+                                th:value="${filtroCodigoEquipo}"
+                                placeholder="Ej. EQ-0001">
+                        </div>
+
+                        <div class="filter-form__field filter-form__field--checkbox">
+                            <label class="checkbox-inline" for="incluirAnulados">
+                                <input
+                                    type="checkbox"
+                                    id="incluirAnulados"
+                                    name="incluirAnulados"
+                                    value="true"
+                                    th:checked="${filtroIncluirAnulados}">
+                                <span>Incluir tickets anulados</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="export-actions-bar">
+                        <div class="export-actions-bar__left">
+                            <button type="submit" class="btn btn-secondary btn-sm">Actualizar Conteo</button>
+                            <a class="btn-outline btn-sm" th:href="@{/ti/reportes(tab='tickets')}">Limpiar Filtros</a>
+                        </div>
+
+                        <div class="export-actions-bar__right">
+                            <button
+                                type="submit"
+                                class="btn btn-excel"
+                                th:formaction="@{/ti/reportes/confirmacion}"
+                                name="formato"
+                                value="XLSX">
+                                Exportar Excel (.xlsx)
+                            </button>
+                            <button
+                                type="submit"
+                                class="btn btn-pdf"
+                                th:formaction="@{/ti/reportes/confirmacion}"
+                                name="formato"
+                                value="PDF">
+                                Exportar PDF (.pdf)
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- PANEL 2: EXPORTACIÓN DE INVENTARIO -->
+            <div class="export-panel" th:if="${tabActivo == 'inventario'}">
+                <div class="export-banner">
+                    <div>
+                        <p class="export-banner__title">Informe Consolidado de Inventario de Equipos TI</p>
+                        <p class="export-banner__desc">
+                            Incluye código de activo, hostname, sede, área, estado de sincronización, CPU, RAM, almacenamiento, placa base, serial, SO, IP, última auditoría y hoja de resumen.
+                        </p>
+                    </div>
+                    <div class="export-count-pill">
+                        <span class="export-count-pill__num" th:text="${totalEquiposCoincidentes}">0</span>
+                        <span class="export-count-pill__lbl">equipos coinciden</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/ti/reportes}" method="get" class="export-form">
+                    <input type="hidden" name="tab" value="inventario">
+                    <input type="hidden" name="tipo" value="INVENTARIO">
+
+                    <div class="filter-form filter-form--export">
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="invSedeId">Sede</label>
+                            <select class="form-control" id="invSedeId" name="invSedeId">
+                                <option value="">Todas las sedes</option>
+                                <option
+                                    th:each="sedeItem : ${sedes}"
+                                    th:value="${sedeItem.id}"
+                                    th:text="${sedeItem.nombre}"
+                                    th:selected="${filtroInvSedeId != null and filtroInvSedeId == sedeItem.id}">
+                                    Sede
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="invAreaId">Área Clínica</label>
+                            <select class="form-control" id="invAreaId" name="invAreaId">
+                                <option value="">Todas las áreas</option>
+                                <option
+                                    th:each="areaItem : ${areas}"
+                                    th:value="${areaItem.id}"
+                                    th:text="${areaItem.nombre}"
+                                    th:attr="data-sede-id=${areaItem.sedeId}"
+                                    th:selected="${filtroInvAreaId != null and filtroInvAreaId == areaItem.id}">
+                                    Área
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="invEstado">Estado de Sincronización</label>
+                            <select class="form-control" id="invEstado" name="invEstado">
+                                <option value="">Todos los estados</option>
+                                <option
+                                    th:each="syncItem : ${estadosSync}"
+                                    th:value="${syncItem.name()}"
+                                    th:text="${syncItem.name() == 'SINCRONIZADO_AL_DIA'} ? 'Sincronizado al día' : (${syncItem.name() == 'AUDITORIA_PENDIENTE'} ? 'Auditoría pendiente' : (${syncItem.name() == 'SIN_COMUNICACION'} ? 'Sin comunicación' : (${syncItem.name() == 'AUDITORIA_CON_ERROR'} ? 'Auditoría con error' : 'Interrupción reportada')))"
+                                    th:selected="${filtroInvEstado != null and filtroInvEstado == syncItem}">
+                                    Estado
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="export-actions-bar">
+                        <div class="export-actions-bar__left">
+                            <button type="submit" class="btn btn-secondary btn-sm">Actualizar Conteo</button>
+                            <a class="btn-outline btn-sm" th:href="@{/ti/reportes(tab='inventario')}">Limpiar Filtros</a>
+                        </div>
+
+                        <div class="export-actions-bar__right">
+                            <button
+                                type="submit"
+                                class="btn btn-excel"
+                                th:formaction="@{/ti/reportes/confirmacion}"
+                                name="formato"
+                                value="XLSX">
+                                Exportar Excel (.xlsx)
+                            </button>
+                            <button
+                                type="submit"
+                                class="btn btn-pdf"
+                                th:formaction="@{/ti/reportes/confirmacion}"
+                                name="formato"
+                                value="PDF">
+                                Exportar PDF (.pdf)
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            function vincularSedeArea(sedeSelectId, areaSelectId) {
+                var sedeSel = document.getElementById(sedeSelectId);
+                var areaSel = document.getElementById(areaSelectId);
+                if (!sedeSel || !areaSel) {
+                    return;
+                }
+                function aplicar() {
+                    var sedeElegida = sedeSel.value;
+                    var opciones = areaSel.options;
+                    for (var i = 0; i < opciones.length; i++) {
+                        var opt = opciones[i];
+                        var dataSede = opt.getAttribute('data-sede-id');
+                        if (!dataSede) {
+                            opt.hidden = false;
+                            continue;
+                        }
+                        var coincide = (!sedeElegida || dataSede === sedeElegida);
+                        opt.hidden = !coincide;
+                        if (!coincide && opt.selected) {
+                            areaSel.value = '';
+                        }
+                    }
+                }
+                sedeSel.addEventListener('change', aplicar);
+                aplicar();
+            }
+
+            vincularSedeArea('sedeId', 'areaId');
+            vincularSedeArea('invSedeId', 'invAreaId');
+        })();
+    </script>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

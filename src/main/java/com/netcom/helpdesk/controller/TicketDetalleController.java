@@ -4,6 +4,7 @@ import com.netcom.helpdesk.entity.EstadoTicket;
 import com.netcom.helpdesk.entity.PrioridadTicket;
 import com.netcom.helpdesk.entity.Ticket;
 import com.netcom.helpdesk.service.BitacoraService;
+import com.netcom.helpdesk.service.InventarioService;
 import com.netcom.helpdesk.service.TicketService;
 import com.netcom.helpdesk.service.TicketService.ExpedienteTicketResultado;
 import com.netcom.helpdesk.service.ValidadorArchivosService;
@@ -24,14 +25,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class TicketDetalleController {
 
     private final TicketService ticketService;
+    private final InventarioService inventarioService;
     private final ValidadorArchivosService validadorArchivosService;
     private final BitacoraService bitacoraService;
 
     public TicketDetalleController(
             TicketService ticketService,
+            InventarioService inventarioService,
             ValidadorArchivosService validadorArchivosService,
             BitacoraService bitacoraService) {
         this.ticketService = ticketService;
+        this.inventarioService = inventarioService;
         this.validadorArchivosService = validadorArchivosService;
         this.bitacoraService = bitacoraService;
     }
@@ -50,7 +54,11 @@ public class TicketDetalleController {
             model.addAttribute("expediente", expediente);
             model.addAttribute("ticket", expediente.ticket());
             model.addAttribute("prioridades", PrioridadTicket.values());
+            model.addAttribute("categorias", TicketService.CATEGORIAS_OFICIALES);
             model.addAttribute("formateadorTamano", validadorArchivosService);
+            if (expediente.esPersonalTi()) {
+                model.addAttribute("equiposDisponibles", inventarioService.listarTodosParaSelector());
+            }
             return "tickets/detalle";
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());
@@ -121,6 +129,32 @@ public class TicketDetalleController {
         return "redirect:/tickets/" + id;
     }
 
+    @PostMapping("/{id}/categoria")
+    public String cambiarCategoria(
+            @PathVariable("id") Long id,
+            @RequestParam("nuevaCategoria") String nuevaCategoria,
+            @RequestParam("motivoCambio") String motivoCambio,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            ticketService.cambiarCategoria(
+                    id,
+                    nuevaCategoria,
+                    motivoCambio,
+                    authentication.getName(),
+                    bitacoraService.obtenerIpCliente(request)
+            );
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "Categoría técnica actualizada a '" + nuevaCategoria + "' y registrada en la bitácora."
+            );
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());
+        }
+        return "redirect:/tickets/" + id;
+    }
+
     @PostMapping("/{id}/estado")
     public String cambiarEstado(
             @PathVariable("id") Long id,
@@ -182,7 +216,7 @@ public class TicketDetalleController {
             );
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
-                    "El ticket fue anulado con justificación y retirado de la cola activa (RF-37)."
+                    "El ticket fue anulado con justificación y retirado de la cola activa."
             );
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());
@@ -236,6 +270,32 @@ public class TicketDetalleController {
         return "redirect:/tickets/" + id;
     }
 
+    @PostMapping("/{id}/equipo")
+    public String asociarEquipo(
+            @PathVariable("id") Long id,
+            @RequestParam(value = "equipoId", required = false) Long equipoId,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            inventarioService.asociarEquipoATicket(
+                    id,
+                    equipoId,
+                    authentication.getName(),
+                    bitacoraService.obtenerIpCliente(request)
+            );
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    equipoId != null
+                            ? "Equipo del inventario vinculado correctamente al ticket."
+                            : "Equipo desvinculado del ticket correctamente."
+            );
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());
+        }
+        return "redirect:/tickets/" + id;
+    }
+
     @PostMapping("/{id}/reabrir")
     public String reabrirTicket(
             @PathVariable("id") Long id,
@@ -252,7 +312,7 @@ public class TicketDetalleController {
             );
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
-                    "El ticket ha cambiado a estado REABIERTO y se notificó al área de Soporte TI (RF-27)."
+                    "El ticket ha cambiado a estado REABIERTO y se notificó al área de Soporte TI."
             );
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());

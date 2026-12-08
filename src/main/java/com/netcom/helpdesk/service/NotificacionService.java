@@ -109,6 +109,37 @@ public class NotificacionService {
         }
     }
 
+    /**
+     * Enrutamiento al escalar o ajustar prioridad de un ticket (RF-40):
+     * Si pasa a ALTA o CRITICA notifica simultáneamente al equipo de soporte operativo y a los Administradores TI.
+     */
+    @Transactional
+    public void notificarCambioPrioridadTi(
+            Ticket ticket,
+            Usuario actor,
+            PrioridadTicket prioridadAnterior,
+            PrioridadTicket nuevaPrioridad) {
+        if (ticket == null || nuevaPrioridad == null) {
+            return;
+        }
+        boolean esAltaOCritica = nuevaPrioridad == PrioridadTicket.ALTA || nuevaPrioridad == PrioridadTicket.CRITICA;
+        if (!esAltaOCritica) {
+            return;
+        }
+
+        List<Usuario> destinatarios = usuarioRepository.findByRolInAndEstadoOrderByNombresApellidosAsc(
+                List.of(RolUsuario.INGENIERO_SOPORTE, RolUsuario.ADMINISTRADOR_TI),
+                EstadoUsuario.ACTIVO
+        );
+        Long actorId = actor != null ? actor.getId() : null;
+        String mensaje = "El ticket " + ticket.getCodigoTicket() + " cambió de prioridad "
+                + prioridadAnterior.name() + " a " + nuevaPrioridad.name()
+                + (actor != null ? " por " + actor.getNombresApellidos() : "") + ".";
+        for (Usuario destino : destinatarios) {
+            crearNotificacion(destino, ticket, "PRIORIDAD_ESCALADA", mensaje, actorId);
+        }
+    }
+
     @Transactional(readOnly = true)
     public long contarNoLeidas(Long usuarioId) {
         if (usuarioId == null) {

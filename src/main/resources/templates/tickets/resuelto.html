@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Ticket Resuelto ' + ${ticket.codigoTicket} + ' | NETCOM Soporte TI'">
-        Ticket Resuelto | NETCOM Soporte TI
+    <title th:text="'Valforyen — Ticket Resuelto ' + ${ticket.codigoTicket} + ' | NETCOM Help Desk'">
+        Valforyen — Ticket Resuelto | NETCOM Help Desk
     </title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
@@ -25,7 +25,7 @@
                         El ticket <strong class="cell-code" th:text="${ticket.codigoTicket}">TK-0001</strong>
                         ha sido marcado como <strong>RESUELTO</strong> correctamente y el colaborador
                         <strong th:text="${ticket.solicitante.nombresApellidos}">Solicitante</strong>
-                        ha sido notificado en el portal (RF-36, RF-41).
+                        ha sido notificado en el portal institucional.
                     </p>
                 </div>
 
@@ -40,5 +40,7 @@
             </div>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
