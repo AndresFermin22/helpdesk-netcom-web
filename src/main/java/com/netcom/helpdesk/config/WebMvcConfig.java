@@ -19,6 +19,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addInterceptor(cambioClaveObligatorioInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns(
+                        "/api/agente/**",
                         "/login",
                         "/cambiar-clave",
                         "/logout",

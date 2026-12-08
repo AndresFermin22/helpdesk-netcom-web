@@ -67,6 +67,19 @@
                             Reportado el <strong th:text="${#temporals.format(ticket.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">fecha</strong>
                             por <strong th:text="${ticket.solicitante.nombresApellidos}">Solicitante</strong>
                             (<span th:text="${ticket.sede.nombre}">Sede</span> &bull; <span th:text="${ticket.area.nombre}">Área</span>)
+                            <span th:if="${ticket.equipo != null}">
+                                &mdash; Equipo vinculado:
+                                <a th:if="${expediente.esPersonalTi}"
+                                   class="cell-code"
+                                   th:href="@{/ti/inventario/{eqId}(eqId=${ticket.equipo.id})}"
+                                   th:text="${ticket.equipo.codigoActivo} + ' (' + ${ticket.equipo.hostname} + ')'">
+                                    EQ-0001
+                                </a>
+                                <strong th:if="${!expediente.esPersonalTi}"
+                                        th:text="${ticket.equipo.codigoActivo} + ' (' + ${ticket.equipo.hostname} + ')'">
+                                    EQ-0001
+                                </strong>
+                            </span>
                         </p>
                     </div>
 
@@ -295,6 +308,22 @@
                             </span>
                         </div>
                         <div class="baja-summary__row">
+                            <span class="baja-summary__label">Equipo Vinculado</span>
+                            <span class="baja-summary__value">
+                                <a th:if="${ticket.equipo != null and expediente.esPersonalTi}"
+                                   class="cell-code"
+                                   th:href="@{/ti/inventario/{eqId}(eqId=${ticket.equipo.id})}"
+                                   th:text="${ticket.equipo.codigoActivo} + ' - ' + ${ticket.equipo.hostname}">
+                                    EQ-0001
+                                </a>
+                                <span th:if="${ticket.equipo != null and !expediente.esPersonalTi}"
+                                      th:text="${ticket.equipo.codigoActivo} + ' - ' + ${ticket.equipo.hostname}">
+                                    EQ-0001
+                                </span>
+                                <span th:if="${ticket.equipo == null}">Sin equipo vinculado</span>
+                            </span>
+                        </div>
+                        <div class="baja-summary__row">
                             <span class="baja-summary__label">Prioridad Sugerida</span>
                             <span class="baja-summary__value" th:text="${ticket.prioridadSugerida.name()}">MEDIA</span>
                         </div>
@@ -345,6 +374,26 @@
                         <form th:action="@{/tickets/{id}/asignar(id=${ticket.id})}" method="post" style="margin-top: 0.45rem;">
                             <button type="submit" class="btn-outline btn-block btn-sm">
                                 Asignarme este ticket
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Vínculo de Equipo del Inventario (RF-33 / RF-51) -->
+                    <div class="ti-action-block">
+                        <h3 class="ti-action-block__title">Equipo del Inventario (RF-33 / RF-51)</h3>
+                        <form th:action="@{/tickets/{id}/equipo(id=${ticket.id})}" method="post" class="ti-mini-form">
+                            <select class="form-control" name="equipoId">
+                                <option value="">Sin equipo vinculado</option>
+                                <option
+                                    th:each="equipoItem : ${equiposDisponibles}"
+                                    th:value="${equipoItem.id}"
+                                    th:text="${equipoItem.codigoActivo} + ' - ' + ${equipoItem.hostname} + ' (' + ${equipoItem.sede.nombre} + ')'"
+                                    th:selected="${ticket.equipo != null and ticket.equipo.id == equipoItem.id}">
+                                    EQ-0001
+                                </option>
+                            </select>
+                            <button type="submit" class="btn-outline btn-block btn-sm">
+                                Guardar Equipo Vinculado
                             </button>
                         </form>
                     </div>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Ficha Técnica ' + ${equipo.codigoActivo} + ' | NETCOM Soporte TI'">
+        Ficha Técnica de Equipo | NETCOM Soporte TI
+    </title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Ficha Técnica de Equipo')}"></header>
+
+    <main class="page-container">
+        <div class="breadcrumb-bar">
+            <a class="link-muted" th:href="@{/ti/inventario}">&larr; Volver al Directorio de Inventario</a>
+        </div>
+
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Actualización exitosa.
+        </div>
+
+        <div th:if="${errorOperacion != null}" class="alert alert-danger" role="alert" th:text="${errorOperacion}">
+            Error al actualizar equipo.
+        </div>
+
+        <div class="ticket-detail-layout">
+            <!-- Columna Principal: Ficha Técnica + Historial de Cambios + Tickets Asociados -->
+            <div class="ticket-main-col">
+                <section class="card">
+                    <div class="ticket-header">
+                        <div class="ticket-header__badges">
+                            <span class="ticket-header__code" th:text="${equipo.codigoActivo}">EQ-0001</span>
+                            <span
+                                class="sync-pill"
+                                th:classappend="${equipo.estadoSincronizacion.name() == 'SINCRONIZADO_AL_DIA'} ? ' sync-pill--ok' : (${equipo.estadoSincronizacion.name() == 'AUDITORIA_PENDIENTE'} ? ' sync-pill--pendiente' : (${equipo.estadoSincronizacion.name() == 'SIN_COMUNICACION'} ? ' sync-pill--warn' : (${equipo.estadoSincronizacion.name() == 'AUDITORIA_CON_ERROR'} ? ' sync-pill--error' : ' sync-pill--interrupcion')))"
+                                th:text="${equipo.estadoSincronizacion.name() == 'SINCRONIZADO_AL_DIA'} ? 'Sincronizado al día' : (${equipo.estadoSincronizacion.name() == 'AUDITORIA_PENDIENTE'} ? 'Auditoría pendiente' : (${equipo.estadoSincronizacion.name() == 'SIN_COMUNICACION'} ? 'Sin comunicación' : (${equipo.estadoSincronizacion.name() == 'AUDITORIA_CON_ERROR'} ? 'Auditoría con error' : 'Interrupción reportada')))">
+                                Sincronizado al día
+                            </span>
+                        </div>
+                        <h1 class="ticket-header__subject" th:text="${equipo.hostname}">PC-URG-01</h1>
+                        <p class="ticket-header__meta">
+                            Ubicación actual: <strong th:text="${equipo.sedeNombre}">Clínica Girón</strong>
+                            &bull; <strong th:text="${equipo.areaNombre}">Área</strong>
+                            <span th:if="${equipo.ultimaAuditoria != null}">
+                                &mdash; Última auditoría:
+                                <strong th:text="${#temporals.format(equipo.ultimaAuditoria, 'dd/MM/yyyy hh:mm a')}">fecha</strong>
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="ticket-section">
+                        <h2 class="ticket-section__title">Especificaciones de Hardware y Red (RF-45)</h2>
+                        <div class="hw-grid">
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">UUID del Sistema (Clave Única)</span>
+                                <span class="readonly-field__value" style="font-family: Consolas, monospace; font-size: 0.84rem;" th:text="${equipo.uuidSistema}">UUID</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Serial de Placa Base</span>
+                                <span class="readonly-field__value" th:text="${equipo.serialPlaca != null ? equipo.serialPlaca : 'NO DISPONIBLE'}">Serial</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Modelo de Placa Base</span>
+                                <span class="readonly-field__value" th:text="${equipo.placaBase != null ? equipo.placaBase : 'NO DISPONIBLE'}">Placa</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Procesador (CPU)</span>
+                                <span class="readonly-field__value" th:text="${equipo.procesador != null ? equipo.procesador : 'NO DISPONIBLE'}">CPU</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Memoria RAM</span>
+                                <span class="readonly-field__value" th:text="${equipo.memoriaRam != null ? equipo.memoriaRam : 'NO DISPONIBLE'}">RAM</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Sistema Operativo</span>
+                                <span class="readonly-field__value" th:text="${equipo.sistemaOperativo != null ? equipo.sistemaOperativo : 'NO DISPONIBLE'}">OS</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Dirección IP (IPv4)</span>
+                                <span class="readonly-field__value" th:text="${equipo.direccionIp != null ? equipo.direccionIp : 'NO DISPONIBLE'}">IP</span>
+                            </div>
+                            <div class="readonly-field">
+                                <span class="readonly-field__label">Dirección MAC</span>
+                                <span class="readonly-field__value" th:text="${equipo.direccionMac != null ? equipo.direccionMac : 'NO DISPONIBLE'}">MAC</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-desc-box" style="margin-top: 0.85rem; margin-bottom: 0;">
+                            <span class="readonly-field__label">Unidades de Almacenamiento</span>
+                            <p class="ticket-desc-box__text" th:text="${equipo.almacenamiento != null ? equipo.almacenamiento : 'NO DISPONIBLE'}">Almacenamiento</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Historial de Cambios de Hardware (RF-49) -->
+                <section class="card">
+                    <div class="card__header">
+                        <div>
+                            <h2 class="card__title">Historial de Cambios de Hardware y Ubicación</h2>
+                            <p class="card__subtitle">
+                                Registro cronológico automático de alteraciones detectadas por el agente o ajustes de ubicación (RF-49).
+                            </p>
+                        </div>
+                        <span class="badge badge--indigo">
+                            <span th:text="${#lists.size(detalle.historialCambios)}">0</span> evento(s)
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="netcom-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha y Hora</th>
+                                    <th>Componente</th>
+                                    <th>Valor Anterior</th>
+                                    <th>Valor Nuevo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(detalle.historialCambios)}">
+                                    <td colspan="4" class="table-empty">
+                                        Sin cambios de hardware registrados desde el alta inicial.
+                                    </td>
+                                </tr>
+                                <tr th:each="h : ${detalle.historialCambios}">
+                                    <td th:text="${#temporals.format(h.detectadoEn, 'dd/MM/yyyy hh:mm a')}">fecha</td>
+                                    <td class="cell-code" th:text="${h.componente}">Memoria RAM</td>
+                                    <td th:text="${h.valorAnterior}">8 GB DDR4</td>
+                                    <td><strong th:text="${h.valorNuevo}">16 GB DDR4</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Tickets Asociados al Equipo (RF-33 / RF-51) -->
+                <section class="card">
+                    <div class="card__header">
+                        <div>
+                            <h2 class="card__title">Tickets Asociados a este Equipo</h2>
+                            <p class="card__subtitle">
+                                Hoja de vida de incidentes y mantenimientos vinculados a este activo (RF-33, RF-51).
+                            </p>
+                        </div>
+                        <span class="badge badge--indigo">
+                            <span th:text="${#lists.size(detalle.ticketsAsociados)}">0</span> ticket(s)
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="netcom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Ticket</th>
+                                    <th>Fecha</th>
+                                    <th>Asunto</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(detalle.ticketsAsociados)}">
+                                    <td colspan="6" class="table-empty">
+                                        Este equipo no tiene tickets vinculados todavía.
+                                    </td>
+                                </tr>
+                                <tr th:each="t : ${detalle.ticketsAsociados}">
+                                    <td class="cell-code" th:text="${t.codigoTicket}">TK-0001</td>
+                                    <td th:text="${#temporals.format(t.fechaCreacion, 'dd/MM/yyyy hh:mm a')}">fecha</td>
+                                    <td>
+                                        <strong th:text="${t.asunto}">Asunto</strong>
+                                        <div class="cell-sub" th:text="${t.solicitanteNombre}">Solicitante</div>
+                                    </td>
+                                    <td>
+                                        <span class="prio-pill"
+                                              th:classappend="${t.prioridadAprobada.name() == 'CRITICA'} ? ' prio-pill--critica' : (${t.prioridadAprobada.name() == 'ALTA'} ? ' prio-pill--alta' : (${t.prioridadAprobada.name() == 'MEDIA'} ? ' prio-pill--media' : ' prio-pill--baja'))"
+                                              th:text="${t.prioridadAprobada.name()}">MEDIA</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-pill"
+                                              th:classappend="${t.estado.name() == 'RESUELTO'} ? ' status-pill--atendida' : (${t.estado.name() == 'ABIERTO' or t.estado.name() == 'REABIERTO'} ? ' status-pill--usada' : (${t.estado.name() == 'ANULADO'} ? ' status-pill--rechazada' : ' status-pill--pendiente'))"
+                                              th:text="${t.estado.name()}">ABIERTO</span>
+                                    </td>
+                                    <td>
+                                        <a class="btn-link-edit" th:href="@{/tickets/{id}(id=${t.id})}">Ver ticket</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Columna Lateral: Actualización de Ubicación y Estado Manual (RF-44, RF-51) -->
+            <aside class="ticket-side-col">
+                <section class="card ti-panel">
+                    <h2 class="card__title" style="font-size: 1.1rem; margin-bottom: 0.4rem;">Ubicación y Estado</h2>
+                    <p class="card__subtitle" style="margin-bottom: 1rem;">
+                        Actualice la sede, área o solicite nueva auditoría marcándolo como <em>Auditoría pendiente</em> (RF-44, RF-51).
+                    </p>
+
+                    <form th:action="@{/ti/inventario/{id}/ubicacion(id=${equipo.id})}" method="post" class="ti-mini-form">
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <label class="form-label" for="sedeId">Sede Institucional *</label>
+                            <select class="form-control" id="sedeId" name="sedeId" required>
+                                <option th:each="s : ${sedes}"
+                                        th:value="${s.id}"
+                                        th:text="${s.nombre}"
+                                        th:selected="${equipo.sedeId != null and equipo.sedeId == s.id}">
+                                    Sede
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <label class="form-label" for="areaId">Área / Consultorio</label>
+                            <select class="form-control" id="areaId" name="areaId">
+                                <option value="">Sin área específica</option>
+                                <option th:each="a : ${areas}"
+                                        th:value="${a.id}"
+                                        th:text="${a.nombre}"
+                                        th:attr="data-sede-id=${a.sedeId}"
+                                        th:selected="${equipo.areaId != null and equipo.areaId == a.id}">
+                                    Área
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0.75rem;">
+                            <label class="form-label" for="estadoSincronizacion">Estado de Sincronización</label>
+                            <select class="form-control" id="estadoSincronizacion" name="estadoSincronizacion">
+                                <option th:each="e : ${estados}"
+                                        th:value="${e.name()}"
+                                        th:text="${e.name() == 'SINCRONIZADO_AL_DIA'} ? 'Sincronizado al día' : (${e.name() == 'AUDITORIA_PENDIENTE'} ? 'Auditoría pendiente' : (${e.name() == 'SIN_COMUNICACION'} ? 'Sin comunicación' : (${e.name() == 'AUDITORIA_CON_ERROR'} ? 'Auditoría con error' : 'Interrupción reportada')))"
+                                        th:selected="${equipo.estadoSincronizacion == e}">
+                                    Estado
+                                </option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Guardar Cambios
+                        </button>
+                    </form>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Script nativo mínimo para filtro dependiente Sede -> Área -->
+    <script>
+        (function () {
+            var selectSede = document.getElementById("sedeId");
+            var selectArea = document.getElementById("areaId");
+            if (!selectSede || !selectArea) return;
+
+            var opciones = Array.prototype.slice.call(selectArea.options).map(function (opt) {
+                return { value: opt.value, text: opt.text, sedeId: opt.getAttribute("data-sede-id") };
+            });
+
+            function filtrarAreas(preservar) {
+                var sede = selectSede.value;
+                var actual = preservar ? selectArea.value : "";
+                selectArea.innerHTML = "";
+
+                var def = document.createElement("option");
+                def.value = "";
+                def.text = "Sin área específica";
+                selectArea.appendChild(def);
+
+                opciones.forEach(function (item) {
+                    if (!item.value) return;
+                    if (sede && item.sedeId === sede) {
+                        var opt = document.createElement("option");
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        opt.setAttribute("data-sede-id", item.sedeId);
+                        if (item.value === actual) opt.selected = true;
+                        selectArea.appendChild(opt);
+                    }
+                });
+            }
+
+            selectSede.addEventListener("change", function () { filtrarAreas(false); });
+            filtrarAreas(true);
+        })();
+    </script>
+</body>
+</html>

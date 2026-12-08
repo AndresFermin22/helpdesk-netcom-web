@@ -16,6 +16,7 @@
             <!-- Navegación para personal TI (RF-07 y RF-08) -->
             <nav class="netcom-navbar__links" aria-label="Navegación TI" th:if="${navAutenticado and navEsPersonalTi}">
                 <a class="netcom-nav-link" th:href="@{/ti/bandeja}">Bandeja TI</a>
+                <a class="netcom-nav-link" th:href="@{/ti/inventario}">Inventario TI</a>
                 <a class="netcom-nav-link" th:href="@{/admin/recuperaciones}">Recuperaciones</a>
                 <a class="netcom-nav-link" th:if="${navEsAdminTi}" th:href="@{/admin/usuarios}">Administración de Usuarios</a>
             </nav>

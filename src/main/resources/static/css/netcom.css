@@ -2052,3 +2052,47 @@ a:focus-visible {
         grid-column: span 1;
     }
 }
+
+
+/* ==========================================================================
+   Fase 6: Inventario de Equipos, Estados de Sincronización y Ficha Hardware
+   ========================================================================== */
+.sync-pill {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sync-pill--ok {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.sync-pill--pendiente {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.sync-pill--warn {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.sync-pill--error {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.sync-pill--interrupcion {
+    background-color: #FFEDD5;
+    color: #C2410C;
+}
+
+.hw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem;
+}

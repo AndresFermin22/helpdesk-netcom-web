@@ -220,3 +220,8 @@ INSERT INTO parametros_sla (prioridad, minutos_respuesta, minutos_resolucion, po
     ('BAJA',   120, 1440, 75);
     
 
+USE helpdesk_netcom;
+UPDATE equipos
+SET memoria_ram = '8 GB DDR4 (Prueba anterior)',
+    procesador = 'Procesador Anterior Simulado'
+WHERE codigo_activo = 'EQ-0001';
