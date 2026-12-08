@@ -21,6 +21,8 @@ public interface EquipoRepository extends JpaRepository<Equipo, Long> {
 
     boolean existsByCodigoActivo(String codigoActivo);
 
+    boolean existsByCodigoActivoIgnoreCaseAndIdNot(String codigoActivo, Long id);
+
     @Query("SELECT COALESCE(MAX(e.id), 0) FROM Equipo e")
     Long obtenerUltimoId();
 
@@ -64,7 +66,8 @@ public interface EquipoRepository extends JpaRepository<Equipo, Long> {
                OR LOWER(COALESCE(e.serialPlaca, '')) LIKE LOWER(CONCAT('%', :texto, '%'))
                OR LOWER(COALESCE(e.direccionIp, '')) LIKE LOWER(CONCAT('%', :texto, '%'))
                OR LOWER(COALESCE(e.procesador, '')) LIKE LOWER(CONCAT('%', :texto, '%'))
-               OR LOWER(COALESCE(e.memoriaRam, '')) LIKE LOWER(CONCAT('%', :texto, '%')))
+               OR LOWER(COALESCE(e.memoriaRam, '')) LIKE LOWER(CONCAT('%', :texto, '%'))
+               OR LOWER(COALESCE(e.almacenamiento, '')) LIKE LOWER(CONCAT('%', :texto, '%')))
           AND (:sedeId IS NULL OR s.id = :sedeId)
           AND (:areaId IS NULL OR a.id = :areaId)
           AND (:estado IS NULL OR e.estadoSincronizacion = :estado)

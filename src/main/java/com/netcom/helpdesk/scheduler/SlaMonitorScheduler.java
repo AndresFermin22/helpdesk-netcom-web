@@ -114,9 +114,9 @@ public class SlaMonitorScheduler {
                 Usuario tecnico = ticket.getTecnicoAsignado();
                 if (tecnico != null) {
                     notificacionService.crearNotificacion(tecnico, ticket, "SLA_75", mensaje);
-                } else {
-                    notificacionService.notificarAdministradores(ticket, "SLA_75", mensaje, null);
                 }
+                Long tecnicoId = tecnico != null ? tecnico.getId() : null;
+                notificacionService.notificarAdministradores(ticket, "SLA_75", mensaje, tecnicoId);
 
                 bitacoraService.registrar(
                         null,

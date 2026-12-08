@@ -15,6 +15,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -22,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,6 +81,17 @@ public class DashboardService {
     ) {
     }
 
+    public record ComparativoMensualDto(
+            String mesEtiqueta,
+            long abiertos,
+            long enProceso,
+            long resueltos,
+            int pctAbiertos,
+            int pctEnProceso,
+            int pctResueltos
+    ) {
+    }
+
     public record DashboardKpiDto(
             long totalTicketsPeriodo,
             long ticketsActivos,
@@ -94,6 +108,7 @@ public class DashboardService {
             long activosVencidos,
             String tiempoPromedioResolucion,
             String tiempoPromedioAsignacion,
+            String tiempoPromedioPrimeraRespuesta,
             long totalArchivosEvidencia,
             String almacenamientoMbTexto,
             int porcentajeAlmacenamiento,
@@ -103,6 +118,7 @@ public class DashboardService {
             List<BarraDistribucionDto> porSede,
             List<BarraDistribucionDto> topAreas,
             List<BarraDistribucionDto> topEquipos,
+            List<ComparativoMensualDto> comparativoMensual,
             List<CargaTecnicoDto> cargaPorTecnico,
             ResumenInventarioDashboardDto inventario
     ) {
@@ -138,6 +154,10 @@ public class DashboardService {
         long conteoResolucion = 0;
         long sumaMinutosAsignacion = 0;
         long conteoAsignacion = 0;
+        long sumaMinutosPrimeraResp = 0;
+        long conteoPrimeraResp = 0;
+
+        Map<YearMonth, long[]> mapaMensual = new TreeMap<>();
 
         Map<PrioridadTicket, Integer> umbralesSla = ticketService.obtenerMapaUmbralAlertaSla();
         LocalDateTime ahora = LocalDateTime.now();
@@ -193,6 +213,22 @@ public class DashboardService {
                 long minsAsig = Math.max(0L, Duration.between(t.getFechaCreacion(), t.getFechaAsignacion()).toMinutes());
                 sumaMinutosAsignacion += minsAsig;
                 conteoAsignacion++;
+            }
+            if (t.getFechaCreacion() != null && t.getFechaPrimeraRespuesta() != null) {
+                long minsResp = Math.max(0L, Duration.between(t.getFechaCreacion(), t.getFechaPrimeraRespuesta()).toMinutes());
+                sumaMinutosPrimeraResp += minsResp;
+                conteoPrimeraResp++;
+            }
+            if (t.getFechaCreacion() != null) {
+                YearMonth ym = YearMonth.from(t.getFechaCreacion());
+                long[] buckets = mapaMensual.computeIfAbsent(ym, k -> new long[3]);
+                if (est == EstadoTicket.ABIERTO || est == EstadoTicket.REABIERTO) {
+                    buckets[0]++;
+                } else if (est == EstadoTicket.EN_PROCESO || est == EstadoTicket.PENDIENTE_INFORMACION) {
+                    buckets[1]++;
+                } else if (est == EstadoTicket.RESUELTO) {
+                    buckets[2]++;
+                }
             }
 
             if (t.getPrioridadAprobada() != null) {
@@ -251,6 +287,9 @@ public class DashboardService {
         String tiempoPromAsignacion = conteoAsignacion > 0
                 ? formatearMinutos(Math.round((double) sumaMinutosAsignacion / conteoAsignacion))
                 : "Sin datos";
+        String tiempoPromPrimeraResp = conteoPrimeraResp > 0
+                ? formatearMinutos(Math.round((double) sumaMinutosPrimeraResp / conteoPrimeraResp))
+                : "Sin datos";
 
         // Almacenamiento real de evidencias (RF-56)
         long totalArchivosEvidencia = evidenciaRepository.count();
@@ -281,6 +320,8 @@ public class DashboardService {
         List<BarraDistribucionDto> porSede = construirTopBarras(conteoSede, totalTickets, 10, "bar-fill--indigo");
         List<BarraDistribucionDto> topAreas = construirTopBarras(conteoArea, totalTickets, 5, "bar-fill--indigo");
         List<BarraDistribucionDto> topEquipos = construirTopBarras(conteoEquipo, totalTickets, 5, "bar-fill--warn");
+
+        List<ComparativoMensualDto> comparativoMensual = construirComparativoMensual(mapaMensual);
 
         List<CargaTecnicoDto> cargaTecnicos = mapaTecnicos.values().stream()
                 .sorted(Comparator.comparingLong((AcumuladorTecnico a) -> a.asignados).reversed())
@@ -315,6 +356,7 @@ public class DashboardService {
                 activosVencidos,
                 tiempoPromResolucion,
                 tiempoPromAsignacion,
+                tiempoPromPrimeraResp,
                 totalArchivosEvidencia,
                 almacenamientoMbTexto,
                 pctAlmacenamiento,
@@ -324,9 +366,37 @@ public class DashboardService {
                 porSede,
                 topAreas,
                 topEquipos,
+                comparativoMensual,
                 cargaTecnicos,
                 inventario
         );
+    }
+
+    private List<ComparativoMensualDto> construirComparativoMensual(Map<YearMonth, long[]> mapaMensual) {
+        if (mapaMensual.isEmpty()) {
+            return List.of();
+        }
+        List<Map.Entry<YearMonth, long[]>> entradas = new ArrayList<>(mapaMensual.entrySet());
+        if (entradas.size() > 6) {
+            entradas = entradas.subList(entradas.size() - 6, entradas.size());
+        }
+        long maxValor = 1L;
+        for (Map.Entry<YearMonth, long[]> e : entradas) {
+            long[] v = e.getValue();
+            maxValor = Math.max(maxValor, Math.max(v[0], Math.max(v[1], v[2])));
+        }
+        DateTimeFormatter fmtMes = DateTimeFormatter.ofPattern("MMM yyyy", Locale.of("es", "CO"));
+        List<ComparativoMensualDto> resultado = new ArrayList<>();
+        for (Map.Entry<YearMonth, long[]> e : entradas) {
+            long[] v = e.getValue();
+            String etiqueta = e.getKey().format(fmtMes);
+            etiqueta = etiqueta.substring(0, 1).toUpperCase(Locale.of("es", "CO")) + etiqueta.substring(1);
+            int pAb = (int) Math.round((v[0] * 100.0) / maxValor);
+            int pEp = (int) Math.round((v[1] * 100.0) / maxValor);
+            int pRes = (int) Math.round((v[2] * 100.0) / maxValor);
+            resultado.add(new ComparativoMensualDto(etiqueta, v[0], v[1], v[2], pAb, pEp, pRes));
+        }
+        return resultado;
     }
 
     private ResumenInventarioDashboardDto construirResumenInventario(Long sedeId) {

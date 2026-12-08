@@ -1,10 +1,12 @@
 package com.netcom.helpdesk.controller;
 
+import com.netcom.helpdesk.dto.PaginaResultado;
 import com.netcom.helpdesk.entity.EstadoSincronizacion;
 import com.netcom.helpdesk.service.BitacoraService;
 import com.netcom.helpdesk.service.InventarioService;
 import com.netcom.helpdesk.service.InventarioService.DetalleEquipoResultado;
 import com.netcom.helpdesk.service.InventarioService.DirectorioInventarioResultado;
+import com.netcom.helpdesk.service.InventarioService.EquipoListadoDto;
 import com.netcom.helpdesk.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
@@ -40,11 +42,16 @@ public class InventarioTiController {
             @RequestParam(value = "sedeId", required = false) Long sedeId,
             @RequestParam(value = "areaId", required = false) Long areaId,
             @RequestParam(value = "estado", required = false) EstadoSincronizacion estado,
+            @RequestParam(value = "page", required = false, defaultValue = "1") Integer page,
+            @RequestParam(value = "size", required = false, defaultValue = "25") Integer size,
             Model model) {
 
         DirectorioInventarioResultado directorio = inventarioService.listarDirectorio(q, sedeId, areaId, estado);
+        PaginaResultado<EquipoListadoDto> pagina = PaginaResultado.paginar(directorio.equipos(), page, size);
 
         model.addAttribute("directorio", directorio);
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("equiposPagina", pagina.contenido());
         model.addAttribute("sedes", usuarioService.listarSedesActivas());
         model.addAttribute("areas", inventarioService.listarAreasFiltroActivas());
         model.addAttribute("estados", EstadoSincronizacion.values());
@@ -52,6 +59,7 @@ public class InventarioTiController {
         model.addAttribute("filtroSedeId", sedeId);
         model.addAttribute("filtroAreaId", areaId);
         model.addAttribute("filtroEstado", estado);
+        model.addAttribute("filtroSize", pagina.tamanoPagina());
         return "ti/inventario/lista";
     }
 
@@ -95,6 +103,32 @@ public class InventarioTiController {
             redirectAttributes.addFlashAttribute(
                     "mensajeExito",
                     "Ubicación y estado del equipo actualizados y auditados correctamente."
+            );
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());
+        }
+        return "redirect:/ti/inventario/" + id;
+    }
+
+    @PostMapping("/{id}/codigo-activo")
+    public String actualizarCodigoActivo(
+            @PathVariable("id") Long id,
+            @RequestParam("nuevoCodigoActivo") String nuevoCodigoActivo,
+            @RequestParam("justificacion") String justificacion,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            inventarioService.actualizarCodigoActivo(
+                    id,
+                    nuevoCodigoActivo,
+                    justificacion,
+                    authentication.getName(),
+                    bitacoraService.obtenerIpCliente(request)
+            );
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "Código de activo institucional actualizado y registrado en la bitácora de auditoría."
             );
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorOperacion", ex.getMessage());

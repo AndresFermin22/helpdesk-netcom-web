@@ -2498,3 +2498,379 @@ a:focus-visible {
         align-items: stretch;
     }
 }
+
+
+
+/* ==========================================================================
+   Auditoría Integral y Pulido Pre-Fase 8:
+   Marca Valforyen, Footer, Paginación (RNF-05), Gráfico Mensual y Móvil (360-430px)
+   ========================================================================== */
+body {
+    overflow-x: clip;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.login-card__brand-subtitle {
+    margin: 0.35rem 0 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+}
+
+.login-privacy-note {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid #E2E8F0;
+    font-size: 0.74rem;
+    color: var(--netcom-muted);
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* Pie de página institucional */
+.netcom-footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--netcom-border);
+    background-color: #FFFFFF;
+}
+
+.netcom-footer__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.95rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+}
+
+.netcom-footer__brand {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--netcom-indigo);
+    font-weight: 500;
+}
+
+.netcom-footer__privacy {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--netcom-muted);
+}
+
+/* Barra de paginación (RNF-05) */
+.pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.pagination-bar__info {
+    font-size: 0.84rem;
+    color: var(--netcom-muted);
+}
+
+.pagination-bar__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    padding: 0.38rem 0.68rem;
+    border-radius: 6px;
+    border: 1px solid var(--netcom-border);
+    background-color: #FFFFFF;
+    color: var(--netcom-indigo);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.page-btn:hover {
+    background-color: #E0F2FE;
+    border-color: var(--netcom-cyan);
+}
+
+.page-btn--active {
+    background-color: var(--netcom-indigo);
+    border-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+.page-btn--active:hover {
+    background-color: var(--netcom-indigo);
+    color: #FFFFFF;
+}
+
+/* Acciones de hoja de vida y bloques de resolución / anulación */
+.expediente-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--netcom-border);
+}
+
+.expediente-export-actions .btn {
+    flex: 1 1 120px;
+    text-align: center;
+}
+
+.ti-action-block--resolve {
+    padding: 0.85rem;
+    background-color: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 8px;
+}
+
+.ti-action-block--danger {
+    padding: 0.85rem;
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+}
+
+/* Gráfico comparativo mensual (RF-57) */
+.monthly-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--netcom-muted);
+}
+
+.monthly-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.legend-dot--indigo {
+    background-color: var(--netcom-indigo);
+}
+
+.legend-dot--cyan {
+    background-color: var(--netcom-cyan);
+}
+
+.legend-dot--green {
+    background-color: #8BC53F;
+}
+
+.monthly-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 1rem;
+}
+
+.monthly-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: center;
+}
+
+.monthly-row__label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--netcom-indigo);
+}
+
+.monthly-row__bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+}
+
+.monthly-bar-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.monthly-bar-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--netcom-text);
+    text-align: right;
+}
+
+/* Prevención de desbordamientos en grids/flex y textos largos (móvil + zoom 150%) */
+.filter-form__field,
+.form-group,
+.profile-stack,
+.readonly-field,
+.bar-chart-item__label,
+.netcom-navbar__brand > div,
+.ticket-main-col,
+.ticket-side-col {
+    min-width: 0;
+}
+
+.inline-upload-form input[type="file"] {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.ticket-desc-box__text,
+.comment-card__body,
+.evidencia-list__item,
+.baja-summary__value,
+.confirm-export-summary__value,
+.notif-item__message {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.bar-chart-item__head {
+    flex-wrap: wrap;
+}
+
+.hw-grid,
+.modules-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+
+/* Corrección de cascada bajo 680px para formularios de filtros */
+@media (max-width: 680px) {
+    .filter-form--global,
+    .filter-form--export,
+    .filter-form--tickets {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-block.btn-approve,
+    .btn-block.btn-reject {
+        white-space: normal;
+    }
+}
+
+/* Breakpoint móvil dedicado para técnicos en campo (360px - 430px) */
+@media (max-width: 480px) {
+    .page-container {
+        padding: 1rem 0.65rem 1.75rem;
+    }
+
+    .card {
+        padding: 1rem 0.9rem;
+    }
+
+    .auth-center-page {
+        padding: 1rem 0.65rem;
+    }
+
+    .auth-card__body,
+    .confirm-export-card {
+        padding: 1.25rem 1rem;
+    }
+
+    .login-card__brand,
+    .login-card__form-panel {
+        padding: 1.35rem 1.1rem;
+    }
+
+    .netcom-navbar__inner {
+        padding: 0.65rem 0.75rem;
+        gap: 0.55rem;
+    }
+
+    .netcom-navbar__title {
+        font-size: 0.96rem;
+    }
+
+    .netcom-navbar__subtitle {
+        font-size: 0.72rem;
+    }
+
+    .netcom-navbar__links {
+        width: 100%;
+        gap: 0.35rem;
+    }
+
+    .netcom-nav-link {
+        padding: 0.34rem 0.58rem;
+        font-size: 0.78rem;
+    }
+
+    .netcom-navbar__user {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.45rem;
+    }
+
+    .kpi-grid,
+    .kpi-grid--global,
+    .kpi-grid--dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .kpi-box {
+        padding: 0.75rem 0.55rem;
+    }
+
+    .kpi-box__number {
+        font-size: 1.45rem;
+    }
+
+    .kpi-box__number--sm {
+        font-size: 1.2rem;
+    }
+
+    .kpi-box__label {
+        font-size: 0.68rem;
+    }
+
+    .filter-form {
+        padding: 0.75rem;
+    }
+
+    .monthly-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+
+    .confirm-export-summary__value {
+        text-align: left;
+    }
+
+    .pagination-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .netcom-footer__inner {
+        padding: 0.85rem 0.75rem;
+    }
+}

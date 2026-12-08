@@ -21,6 +21,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -64,6 +65,9 @@ public class ReporteController {
             @RequestParam(value = "estado", required = false) EstadoTicket estado,
             @RequestParam(value = "prioridad", required = false) PrioridadTicket prioridad,
             @RequestParam(value = "tecnicoId", required = false) Long tecnicoId,
+            @RequestParam(value = "categoria", required = false) String categoria,
+            @RequestParam(value = "cargo", required = false) String cargo,
+            @RequestParam(value = "codigoEquipo", required = false) String codigoEquipo,
             @RequestParam(value = "incluirAnulados", defaultValue = "false") boolean incluirAnulados,
             @RequestParam(value = "invSedeId", required = false) Long invSedeId,
             @RequestParam(value = "invAreaId", required = false) Long invAreaId,
@@ -81,7 +85,8 @@ public class ReporteController {
         String tabActivo = "inventario".equalsIgnoreCase(tab) ? "inventario" : "tickets";
 
         int totalTickets = reporteExportService.contarTicketsExportables(
-                inicioEfectivo, finEfectivo, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados
+                inicioEfectivo, finEfectivo, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                categoria, cargo, codigoEquipo
         );
         int totalEquipos = reporteExportService.contarEquiposExportables(invSedeId, invAreaId, invEstado);
 
@@ -92,6 +97,7 @@ public class ReporteController {
         model.addAttribute("sedes", usuarioService.listarSedesActivas());
         model.addAttribute("areas", inventarioService.listarAreasFiltroActivas());
         model.addAttribute("tecnicos", ticketService.listarTecnicosActivos());
+        model.addAttribute("categorias", TicketService.CATEGORIAS_OFICIALES);
         model.addAttribute("estadosTicket", EstadoTicket.values());
         model.addAttribute("prioridades", PrioridadTicket.values());
         model.addAttribute("estadosSync", EstadoSincronizacion.values());
@@ -103,6 +109,9 @@ public class ReporteController {
         model.addAttribute("filtroEstado", estado);
         model.addAttribute("filtroPrioridad", prioridad);
         model.addAttribute("filtroTecnicoId", tecnicoId);
+        model.addAttribute("filtroCategoria", categoria == null ? "" : categoria);
+        model.addAttribute("filtroCargo", cargo == null ? "" : cargo);
+        model.addAttribute("filtroCodigoEquipo", codigoEquipo == null ? "" : codigoEquipo);
         model.addAttribute("filtroIncluirAnulados", incluirAnulados);
 
         model.addAttribute("filtroInvSedeId", invSedeId);
@@ -125,6 +134,9 @@ public class ReporteController {
             @RequestParam(value = "estado", required = false) EstadoTicket estado,
             @RequestParam(value = "prioridad", required = false) PrioridadTicket prioridad,
             @RequestParam(value = "tecnicoId", required = false) Long tecnicoId,
+            @RequestParam(value = "categoria", required = false) String categoria,
+            @RequestParam(value = "cargo", required = false) String cargo,
+            @RequestParam(value = "codigoEquipo", required = false) String codigoEquipo,
             @RequestParam(value = "incluirAnulados", defaultValue = "false") boolean incluirAnulados,
             @RequestParam(value = "invSedeId", required = false) Long invSedeId,
             @RequestParam(value = "invAreaId", required = false) Long invAreaId,
@@ -166,10 +178,12 @@ public class ReporteController {
                 finEfectivo = tmp;
             }
             totalRegistros = reporteExportService.contarTicketsExportables(
-                    inicioEfectivo, finEfectivo, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados
+                    inicioEfectivo, finEfectivo, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                    categoria, cargo, codigoEquipo
             );
             resumenFiltros = reporteExportService.obtenerResumenFiltrosTickets(
-                    inicioEfectivo, finEfectivo, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados
+                    inicioEfectivo, finEfectivo, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                    categoria, cargo, codigoEquipo
             );
             UriComponentsBuilder ub = UriComponentsBuilder.fromPath("/ti/reportes/tickets/descargar")
                     .queryParam("formato", formatoNorm)
@@ -194,6 +208,15 @@ public class ReporteController {
             }
             if (tecnicoId != null) {
                 ub.queryParam("tecnicoId", tecnicoId);
+            }
+            if (categoria != null && !categoria.isBlank()) {
+                ub.queryParam("categoria", categoria.trim());
+            }
+            if (cargo != null && !cargo.isBlank()) {
+                ub.queryParam("cargo", cargo.trim());
+            }
+            if (codigoEquipo != null && !codigoEquipo.isBlank()) {
+                ub.queryParam("codigoEquipo", codigoEquipo.trim());
             }
             urlDescarga = ub.toUriString();
             tituloInforme = "Informe Consolidado de Tickets de Soporte TI";
@@ -224,6 +247,9 @@ public class ReporteController {
             @RequestParam(value = "estado", required = false) EstadoTicket estado,
             @RequestParam(value = "prioridad", required = false) PrioridadTicket prioridad,
             @RequestParam(value = "tecnicoId", required = false) Long tecnicoId,
+            @RequestParam(value = "categoria", required = false) String categoria,
+            @RequestParam(value = "cargo", required = false) String cargo,
+            @RequestParam(value = "codigoEquipo", required = false) String codigoEquipo,
             @RequestParam(value = "incluirAnulados", defaultValue = "false") boolean incluirAnulados,
             Authentication authentication,
             HttpServletRequest request) {
@@ -246,10 +272,28 @@ public class ReporteController {
                 prioridad,
                 tecnicoId,
                 incluirAnulados,
+                categoria,
+                cargo,
+                codigoEquipo,
                 authentication.getName(),
                 bitacoraService.obtenerIpCliente(request)
         );
 
+        return construirRespuestaDescarga(archivo);
+    }
+
+    @GetMapping("/tickets/{id}/hoja-vida")
+    public ResponseEntity<byte[]> descargarHojaVidaTicket(
+            @PathVariable("id") Long id,
+            @RequestParam(value = "formato", defaultValue = "PDF") String formato,
+            Authentication authentication,
+            HttpServletRequest request) {
+        ArchivoExportado archivo = reporteExportService.exportarHojaVidaTicket(
+                id,
+                formato,
+                authentication.getName(),
+                bitacoraService.obtenerIpCliente(request)
+        );
         return construirRespuestaDescarga(archivo);
     }
 

@@ -572,6 +572,66 @@ public class InventarioService {
     }
 
     /**
+     * Modificación auditada del Código de Activo Institucional (exclusivo ADMINISTRADOR_TI - RF-51).
+     */
+    @Transactional
+    public void actualizarCodigoActivo(
+            Long equipoId,
+            String nuevoCodigoActivo,
+            String justificacion,
+            String usuarioRedActor,
+            String ipOrigen) {
+        Usuario actor = usuarioRepository.findByUsuarioRedIgnoreCase(usuarioRedActor)
+                .orElseThrow(() -> new AccessDeniedException("Usuario no autorizado."));
+        if (actor.getRol() != RolUsuario.ADMINISTRADOR_TI) {
+            throw new AccessDeniedException("Únicamente el Administrador de TI puede modificar el Código de Activo Institucional.");
+        }
+
+        Equipo equipo = equipoRepository.findWithUbicacionById(equipoId)
+                .orElseThrow(() -> new IllegalArgumentException("El equipo solicitado no existe."));
+
+        if (nuevoCodigoActivo == null || nuevoCodigoActivo.isBlank()) {
+            throw new IllegalArgumentException("Debe indicar el nuevo código de activo institucional.");
+        }
+        String codigoLimpio = nuevoCodigoActivo.trim().toUpperCase(java.util.Locale.ROOT);
+        if (codigoLimpio.length() > 30 || !codigoLimpio.matches("[A-Z0-9_-]{3,30}")) {
+            throw new IllegalArgumentException("El código de activo debe tener entre 3 y 30 caracteres (letras, números, guion o guion bajo).");
+        }
+        if (justificacion == null || justificacion.isBlank()) {
+            throw new IllegalArgumentException("Debe escribir la justificación para modificar el código de activo.");
+        }
+        if (codigoLimpio.equalsIgnoreCase(equipo.getCodigoActivo())) {
+            throw new IllegalArgumentException("El código ingresado coincide con el código de activo actual.");
+        }
+        if (equipoRepository.existsByCodigoActivoIgnoreCaseAndIdNot(codigoLimpio, equipo.getId())) {
+            throw new IllegalArgumentException("Ya existe otro equipo registrado con el código de activo '" + codigoLimpio + "'.");
+        }
+
+        String codigoAnterior = equipo.getCodigoActivo();
+        String justificacionLimpia = truncar(justificacion.trim(), 255);
+
+        equipo.setCodigoActivo(codigoLimpio);
+        equipoRepository.save(equipo);
+
+        historialRepository.save(new HistorialCambioEquipo(
+                equipo,
+                "Código de Activo Institucional",
+                codigoAnterior,
+                codigoLimpio
+        ));
+
+        bitacoraService.registrar(
+                actor,
+                "EQUIPO_CODIGO_ACTIVO_MODIFICADO",
+                "EQUIPO",
+                codigoLimpio,
+                "Código de activo modificado de '" + codigoAnterior + "' a '" + codigoLimpio
+                        + "' por '" + actor.getUsuarioRed() + "'. Justificación: " + justificacionLimpia + " (RF-51).",
+                ipOrigen
+        );
+    }
+
+    /**
      * Vincula o desvincula un equipo del inventario a un ticket desde el expediente TI (RF-33 y RF-51).
      */
     @Transactional
@@ -637,7 +697,7 @@ public class InventarioService {
         return area;
     }
 
-    private String generarCodigoActivoConsecutivo() {
+    private synchronized String generarCodigoActivoConsecutivo() {
         long siguiente = (equipoRepository.obtenerUltimoId() == null ? 0L : equipoRepository.obtenerUltimoId()) + 1L;
         String codigo = String.format("EQ-%04d", siguiente);
         while (equipoRepository.existsByCodigoActivo(codigo)) {

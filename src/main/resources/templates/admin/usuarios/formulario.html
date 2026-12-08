@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${modoEdicion} ? 'Editar Colaborador | NETCOM Soporte TI' : 'Nuevo Colaborador | NETCOM Soporte TI'">
-        Gestión de Accesos | NETCOM Soporte TI
+    <title th:text="${modoEdicion} ? 'Valforyen — Editar Colaborador | NETCOM Help Desk' : 'Valforyen — Nuevo Colaborador | NETCOM Help Desk'">
+        Valforyen — Gestión de Accesos | NETCOM Help Desk
     </title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
@@ -20,15 +20,17 @@
                         Gestión de Accesos
                     </h1>
                     <p class="card__subtitle"
-                       th:text="${modoEdicion} ? 'Actualización de datos laborales conservando el historial de tickets y auditoría de rol (RF-14 a RF-16).' : 'Registro completo de colaborador con clave temporal cifrada y cambio obligatorio en el primer ingreso (RF-05, RF-13, RF-14).'">
+                       th:text="${modoEdicion} ? 'Actualización de datos laborales conservando el historial de tickets y la auditoría de cambios de rol.' : 'Registro completo de colaborador con clave temporal segura y cambio obligatorio en el primer ingreso.'">
                         Registro y actualización de colaboradores
                     </p>
                 </div>
                 <span class="badge badge--indigo">Solo Administrador de TI</span>
             </div>
 
-            <form th:action="${modoEdicion} ? @{/admin/usuarios/{id}/editar(id=${usuarioId})} : @{/admin/usuarios/nuevo}"
+            <form id="formUsuario"
+                  th:action="${modoEdicion} ? @{/admin/usuarios/{id}/editar(id=${usuarioId})} : @{/admin/usuarios/nuevo}"
                   th:object="${usuarioForm}"
+                  th:attr="data-modo-edicion=${modoEdicion},data-rol-inicial=${usuarioForm.rol != null ? usuarioForm.rol.name() : ''}"
                   method="post"
                   autocomplete="off"
                   novalidate>
@@ -168,7 +170,7 @@
                         </select>
                         <span class="field-error" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></span>
                         <span class="form-hint" th:if="${modoEdicion}">
-                            Cualquier cambio de rol quedará registrado en la bitácora de auditoría (RF-16).
+                            Cualquier cambio de rol requerirá confirmación previa y quedará registrado en la bitácora de auditoría.
                         </span>
                     </div>
 
@@ -192,14 +194,14 @@
                         </div>
                         <span class="field-error" th:if="${#fields.hasErrors('claveTemporal')}" th:errors="*{claveTemporal}"></span>
                         <span class="form-hint">
-                            Se cifrará con BCrypt y el usuario deberá cambiarla obligatoriamente al ingresar (RF-05).
+                            La contraseña temporal se almacena cifrada y el usuario deberá cambiarla obligatoriamente en su primer ingreso.
                         </span>
                     </div>
 
                     <div class="form-group" th:if="${modoEdicion}">
                         <label class="form-label">Seguridad de Contraseña</label>
                         <div class="info-inline-box">
-                            La contraseña actual del colaborador se conserva intacta. Los tickets históricos mantendrán la sede y área con las que fueron registrados (RF-15).
+                            La contraseña actual del colaborador se conserva intacta. Los tickets históricos mantendrán la sede y área con las que fueron registrados.
                         </div>
                     </div>
                 </div>
@@ -277,7 +279,29 @@
                     btnToggle.textContent = mostrar ? "Ocultar" : "Mostrar";
                 });
             }
+
+            // Confirmación previa obligatoria al modificar el rol en modo edición (RF-16)
+            var formUsuario = document.getElementById("formUsuario");
+            var selectRol = document.getElementById("rol");
+            if (formUsuario && selectRol && formUsuario.getAttribute("data-modo-edicion") === "true") {
+                var rolInicial = formUsuario.getAttribute("data-rol-inicial") || "";
+                formUsuario.addEventListener("submit", function (ev) {
+                    var rolNuevo = selectRol.value || "";
+                    if (rolInicial && rolNuevo && rolInicial !== rolNuevo) {
+                        var textoRol = selectRol.options[selectRol.selectedIndex].text;
+                        var confirmado = window.confirm(
+                            "Está a punto de cambiar el rol de permisos de este colaborador a '" + textoRol + "'.\n\n"
+                            + "Este cambio quedará registrado de forma permanente en la bitácora de auditoría. ¿Desea continuar?"
+                        );
+                        if (!confirmado) {
+                            ev.preventDefault();
+                        }
+                    }
+                });
+            }
         })();
     </script>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

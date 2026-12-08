@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reportes y Exportación Corporativa | NETCOM Soporte TI</title>
+    <title>Valforyen — Reportes y Exportación | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -15,7 +15,7 @@
                 <div>
                     <h1 class="card__title">Centro de Reportes y Exportación Corporativa</h1>
                     <p class="card__subtitle">
-                        Genera informes oficiales en <strong>Excel (.xlsx)</strong> y <strong>PDF (.pdf)</strong> con filtros combinados y trazabilidad automática en bitácora (RF-52, RF-53, RNF-38).
+                        Genera informes oficiales en <strong>Excel (.xlsx)</strong> y <strong>PDF (.pdf)</strong> con filtros combinados y trazabilidad automática en bitácora.
                     </p>
                 </div>
                 <div class="toolbar-actions">
@@ -51,7 +51,7 @@
                             Incluye código, fechas, sede, área, solicitante, cédula, categoría, prioridades, técnico, estado, SLA, equipo y hoja de resumen KPI.
                         </p>
                         <p class="export-banner__desc" th:unless="${navEsAdminTi}">
-                            Modo operativo de Ingeniero de Soporte (RF-53): incluye todos los datos de gestión técnica y omite el número de cédula del solicitante por confidencialidad.
+                            Modo operativo de Ingeniero de Soporte: incluye todos los datos de gestión técnica y protege el número de cédula del solicitante por confidencialidad.
                         </p>
                     </div>
                     <div class="export-count-pill">
@@ -144,6 +144,42 @@
                                     Técnico
                                 </option>
                             </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="categoria">Categoría Técnica</label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="">Todas las categorías</option>
+                                <option
+                                    th:each="catItem : ${categorias}"
+                                    th:value="${catItem}"
+                                    th:text="${catItem}"
+                                    th:selected="${filtroCategoria == catItem}">
+                                    Categoría
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="cargo">Cargo del Solicitante</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="cargo"
+                                name="cargo"
+                                th:value="${filtroCargo}"
+                                placeholder="Ej. Médico, Enfermera...">
+                        </div>
+
+                        <div class="filter-form__field">
+                            <label class="filter-form__label" for="codigoEquipo">Código de Equipo</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="codigoEquipo"
+                                name="codigoEquipo"
+                                th:value="${filtroCodigoEquipo}"
+                                placeholder="Ej. EQ-0001">
                         </div>
 
                         <div class="filter-form__field filter-form__field--checkbox">
@@ -314,5 +350,7 @@
             vincularSedeArea('invSedeId', 'invAreaId');
         })();
     </script>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

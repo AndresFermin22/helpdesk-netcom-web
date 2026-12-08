@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar Incidencia | NETCOM Soporte TI</title>
+    <title>Valforyen — Registrar Incidencia | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -28,7 +28,7 @@
                 <h2 class="duplicate-alert__title">
                     &#9888; Posible Ticket Duplicado Detectado (últimos 30 minutos)
                 </h2>
-                <span class="badge badge--indigo">Aviso preventivo RF-23</span>
+                <span class="badge badge--indigo">Aviso preventivo</span>
             </div>
             <p class="duplicate-alert__desc">
                 Se encontraron uno o más tickets activos registrados recientemente en la misma categoría con un asunto similar. Verifique si corresponde al mismo incidente antes de crear un nuevo caso:
@@ -72,7 +72,7 @@
                     <div>
                         <h1 class="card__title">1. Datos del Solicitante</h1>
                         <p class="card__subtitle">
-                            Cargados automáticamente desde su cuenta institucional activa (RF-19).
+                            Cargados automáticamente desde su cuenta institucional activa.
                         </p>
                     </div>
                     <span class="badge badge--active">Autocompletado</span>
@@ -108,7 +108,7 @@
                     <div>
                         <h2 class="card__title">2. Detalles del Incidente</h2>
                         <p class="card__subtitle">
-                            Describa con claridad el problema presentado para priorizar su atención (RF-20).
+                            Describa con claridad el problema presentado para priorizar su atención.
                         </p>
                     </div>
                 </div>
@@ -183,9 +183,9 @@
                         type="file"
                         id="archivoEvidencia"
                         name="archivoEvidencia"
-                        accept=".jpg,.jpeg,.png,.pdf">
+                        accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
                     <span class="form-hint">
-                        El servidor valida tamaño, extensión y firma binaria real (Magic Bytes) para su seguridad (RF-21, RNF-37).
+                        El sistema valida automáticamente el tamaño máximo de 5,00 MB y la integridad real del archivo adjunto.
                     </span>
                 </div>
 
@@ -207,5 +207,7 @@
             </section>
         </form>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

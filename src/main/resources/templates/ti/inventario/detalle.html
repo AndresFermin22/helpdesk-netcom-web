@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Ficha Técnica ' + ${equipo.codigoActivo} + ' | NETCOM Soporte TI'">
-        Ficha Técnica de Equipo | NETCOM Soporte TI
+    <title th:text="'Valforyen — Ficha Técnica ' + ${equipo.codigoActivo} + ' | NETCOM Help Desk'">
+        Valforyen — Ficha Técnica de Equipo | NETCOM Help Desk
     </title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
@@ -50,7 +50,7 @@
                     </div>
 
                     <div class="ticket-section">
-                        <h2 class="ticket-section__title">Especificaciones de Hardware y Red (RF-45)</h2>
+                        <h2 class="ticket-section__title">Especificaciones de Hardware y Red</h2>
                         <div class="hw-grid">
                             <div class="readonly-field">
                                 <span class="readonly-field__label">UUID del Sistema (Clave Única)</span>
@@ -99,7 +99,7 @@
                         <div>
                             <h2 class="card__title">Historial de Cambios de Hardware y Ubicación</h2>
                             <p class="card__subtitle">
-                                Registro cronológico automático de alteraciones detectadas por el agente o ajustes de ubicación (RF-49).
+                                Registro cronológico automático de alteraciones detectadas por el agente o ajustes de ubicación.
                             </p>
                         </div>
                         <span class="badge badge--indigo">
@@ -140,7 +140,7 @@
                         <div>
                             <h2 class="card__title">Tickets Asociados a este Equipo</h2>
                             <p class="card__subtitle">
-                                Hoja de vida de incidentes y mantenimientos vinculados a este activo (RF-33, RF-51).
+                                Hoja de vida de incidentes y mantenimientos vinculados a este activo.
                             </p>
                         </div>
                         <span class="badge badge--indigo">
@@ -198,7 +198,7 @@
                 <section class="card ti-panel">
                     <h2 class="card__title" style="font-size: 1.1rem; margin-bottom: 0.4rem;">Ubicación y Estado</h2>
                     <p class="card__subtitle" style="margin-bottom: 1rem;">
-                        Actualice la sede, área o solicite nueva auditoría marcándolo como <em>Auditoría pendiente</em> (RF-44, RF-51).
+                        Actualice la sede, área o solicite nueva auditoría marcándolo como <em>Auditoría pendiente</em>.
                     </p>
 
                     <form th:action="@{/ti/inventario/{id}/ubicacion(id=${equipo.id})}" method="post" class="ti-mini-form">
@@ -245,6 +245,41 @@
                         </button>
                     </form>
                 </section>
+
+                <!-- Edición auditada del Código de Activo Institucional (Solo Administrador TI - RF-51) -->
+                <section class="card ti-panel" th:if="${navEsAdminTi}" style="margin-top: 1.15rem;">
+                    <h2 class="card__title" style="font-size: 1.05rem; margin-bottom: 0.35rem;">Código de Activo Institucional</h2>
+                    <p class="card__subtitle" style="margin-bottom: 0.9rem;">
+                        Modificación exclusiva del Administrador de TI con registro obligatorio en la bitácora de auditoría.
+                    </p>
+                    <form th:action="@{/ti/inventario/{id}/codigo-activo(id=${equipo.id})}" method="post" class="ti-mini-form">
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <label class="form-label" for="nuevoCodigoActivo">Nuevo Código de Activo *</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="nuevoCodigoActivo"
+                                name="nuevoCodigoActivo"
+                                th:value="${equipo.codigoActivo}"
+                                maxlength="30"
+                                required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.75rem;">
+                            <label class="form-label" for="justificacionCodigo">Justificación del Cambio *</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="justificacionCodigo"
+                                name="justificacion"
+                                maxlength="255"
+                                placeholder="Ej. Reetiquetado según inventario físico..."
+                                required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-block">
+                            Actualizar Código de Activo
+                        </button>
+                    </form>
+                </section>
             </aside>
         </div>
     </main>
@@ -287,5 +322,7 @@
             filtrarAreas(true);
         })();
     </script>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

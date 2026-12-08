@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión | NETCOM Soporte TI</title>
+    <title>Valforyen — Iniciar Sesión | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -14,7 +14,10 @@
                 <div class="login-card__logo-wrap">
                     <img class="login-card__logo" th:src="@{/img/logo-netcom.png}" alt="Logo NETCOM">
                 </div>
-                <h1 class="login-card__brand-title">Portal de Soporte TI</h1>
+                <h1 class="login-card__brand-title">Valforyen</h1>
+                <p class="login-card__brand-subtitle">
+                    Plataforma Valforyen &bull; Mesa de Ayuda e Inventario TI &mdash; NETCOM Ingeniería S.A.S. (Clínica Girón)
+                </p>
                 <p class="login-card__brand-desc">
                     Acceso exclusivo para gestión de incidentes, mesa de ayuda y control de inventario de hardware.
                 </p>
@@ -102,6 +105,9 @@
                         ¿Ya recibió un código temporal?
                         <a class="link-recuperar" th:href="@{/restablecer-clave}">Restablecer contraseña</a>
                     </div>
+                    <p class="login-privacy-note">
+                        Tratamiento de datos personales conforme a la Ley 1581 de 2012 &mdash; Uso institucional exclusivo.
+                    </p>
                 </form>
             </div>
         </section>

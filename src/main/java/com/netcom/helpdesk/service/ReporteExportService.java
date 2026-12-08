@@ -16,15 +16,19 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfPageEventHelper;
 import com.lowagie.text.pdf.PdfTemplate;
 import com.lowagie.text.pdf.PdfWriter;
+import com.netcom.helpdesk.entity.ComentarioTicket;
 import com.netcom.helpdesk.entity.Equipo;
 import com.netcom.helpdesk.entity.EstadoSincronizacion;
 import com.netcom.helpdesk.entity.EstadoTicket;
+import com.netcom.helpdesk.entity.EvidenciaTicket;
 import com.netcom.helpdesk.entity.PrioridadTicket;
 import com.netcom.helpdesk.entity.RolUsuario;
 import com.netcom.helpdesk.entity.Ticket;
 import com.netcom.helpdesk.entity.Usuario;
 import com.netcom.helpdesk.repository.AreaRepository;
+import com.netcom.helpdesk.repository.ComentarioTicketRepository;
 import com.netcom.helpdesk.repository.EquipoRepository;
+import com.netcom.helpdesk.repository.EvidenciaTicketRepository;
 import com.netcom.helpdesk.repository.SedeRepository;
 import com.netcom.helpdesk.repository.TicketRepository;
 import com.netcom.helpdesk.repository.UsuarioRepository;
@@ -61,8 +65,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReporteExportService {
 
-    private static final String TITULO_EMPRESA = "NETCOM Ingeniería S.A.S. — Clínica Girón";
-    private static final DateTimeFormatter FMT_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy hh:mm a");
+    private static final String TITULO_EMPRESA = "Valforyen — NETCOM Ingeniería S.A.S. (Clínica Girón)";
+    private static final DateTimeFormatter FMT_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy hh:mm a", Locale.of("es", "CO"));
     private static final DateTimeFormatter FMT_FECHA_ARCHIVO = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private static final Color PDF_INDIGO = new Color(0x2B, 0x39, 0x90);
@@ -80,6 +84,8 @@ public class ReporteExportService {
     private final UsuarioRepository usuarioRepository;
     private final SedeRepository sedeRepository;
     private final AreaRepository areaRepository;
+    private final ComentarioTicketRepository comentarioTicketRepository;
+    private final EvidenciaTicketRepository evidenciaTicketRepository;
     private final BitacoraService bitacoraService;
 
     public ReporteExportService(
@@ -88,12 +94,16 @@ public class ReporteExportService {
             UsuarioRepository usuarioRepository,
             SedeRepository sedeRepository,
             AreaRepository areaRepository,
+            ComentarioTicketRepository comentarioTicketRepository,
+            EvidenciaTicketRepository evidenciaTicketRepository,
             BitacoraService bitacoraService) {
         this.ticketRepository = ticketRepository;
         this.equipoRepository = equipoRepository;
         this.usuarioRepository = usuarioRepository;
         this.sedeRepository = sedeRepository;
         this.areaRepository = areaRepository;
+        this.comentarioTicketRepository = comentarioTicketRepository;
+        this.evidenciaTicketRepository = evidenciaTicketRepository;
         this.bitacoraService = bitacoraService;
     }
 
@@ -115,8 +125,14 @@ public class ReporteExportService {
             EstadoTicket estado,
             PrioridadTicket prioridad,
             Long tecnicoId,
-            boolean incluirAnulados) {
-        return consultarTickets(fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados).size();
+            boolean incluirAnulados,
+            String categoria,
+            String cargo,
+            String codigoEquipo) {
+        return consultarTickets(
+                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                categoria, cargo, codigoEquipo
+        ).size();
     }
 
     @Transactional(readOnly = true)
@@ -133,9 +149,13 @@ public class ReporteExportService {
             EstadoTicket estado,
             PrioridadTicket prioridad,
             Long tecnicoId,
-            boolean incluirAnulados) {
+            boolean incluirAnulados,
+            String categoria,
+            String cargo,
+            String codigoEquipo) {
         return construirResumenFiltrosTickets(
-                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados
+                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                categoria, cargo, codigoEquipo
         );
     }
 
@@ -155,6 +175,9 @@ public class ReporteExportService {
             PrioridadTicket prioridad,
             Long tecnicoId,
             boolean incluirAnulados,
+            String categoria,
+            String cargo,
+            String codigoEquipo,
             String usuarioRedActor,
             String ipOrigen) {
 
@@ -162,10 +185,12 @@ public class ReporteExportService {
         boolean incluirCedula = (actor.getRol() == RolUsuario.ADMINISTRADOR_TI); // RF-53
 
         List<Ticket> tickets = consultarTickets(
-                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados
+                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                categoria, cargo, codigoEquipo
         );
         String resumenFiltros = construirResumenFiltrosTickets(
-                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados
+                fechaInicio, fechaFin, sedeId, areaId, estado, prioridad, tecnicoId, incluirAnulados,
+                categoria, cargo, codigoEquipo
         );
         String formatoNorm = normalizarFormato(formato);
         String fechaTag = LocalDate.now().format(FMT_FECHA_ARCHIVO);
@@ -237,6 +262,285 @@ public class ReporteExportService {
         );
 
         return new ArchivoExportado(nombreArchivo, contentType, bytes, equipos.size(), resumenFiltros);
+    }
+
+    /**
+     * Exportación del expediente individual ("Hoja de Vida") de un ticket en PDF o Excel (RF-53, RNF-38).
+     */
+    @Transactional
+    public ArchivoExportado exportarHojaVidaTicket(
+            Long ticketId,
+            String formato,
+            String usuarioRedActor,
+            String ipOrigen) {
+
+        Usuario actor = exigirPersonalTi(usuarioRedActor);
+        Ticket ticket = ticketRepository.findWithRelacionesById(ticketId)
+                .orElseThrow(() -> new IllegalArgumentException("El ticket solicitado no existe."));
+
+        boolean incluirCedula = (actor.getRol() == RolUsuario.ADMINISTRADOR_TI);
+        List<ComentarioTicket> comentarios = comentarioTicketRepository.findByTicketIdOrderByCreadoEnAsc(ticketId);
+        List<EvidenciaTicket> evidencias = evidenciaTicketRepository.findByTicketIdOrderBySubidoEnAsc(ticketId);
+        String formatoNorm = normalizarFormato(formato);
+
+        byte[] bytes;
+        String nombreArchivo;
+        String contentType;
+
+        if ("PDF".equals(formatoNorm)) {
+            bytes = generarPdfHojaVidaTicket(ticket, comentarios, evidencias, incluirCedula, actor);
+            nombreArchivo = "Valforyen_Expediente_" + ticket.getCodigoTicket() + ".pdf";
+            contentType = "application/pdf";
+        } else {
+            bytes = generarExcelHojaVidaTicket(ticket, comentarios, evidencias, incluirCedula, actor);
+            nombreArchivo = "Valforyen_Expediente_" + ticket.getCodigoTicket() + ".xlsx";
+            contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        }
+
+        bitacoraService.registrar(
+                actor,
+                "REPORTE_EXPORTADO",
+                "TICKET",
+                ticket.getCodigoTicket(),
+                "Hoja de vida individual del ticket " + ticket.getCodigoTicket()
+                        + " exportada en formato " + formatoNorm + " por '" + actor.getUsuarioRed() + "' (RF-53, RNF-38).",
+                ipOrigen
+        );
+
+        return new ArchivoExportado(nombreArchivo, contentType, bytes, 1, "Expediente " + ticket.getCodigoTicket());
+    }
+
+    private byte[] generarExcelHojaVidaTicket(
+            Ticket t,
+            List<ComentarioTicket> comentarios,
+            List<EvidenciaTicket> evidencias,
+            boolean incluirCedula,
+            Usuario actor) {
+        try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            XSSFSheet hoja = wb.createSheet("Expediente");
+            escribirCabeceraCorporativaExcel(
+                    wb, hoja, "Hoja de Vida del Ticket " + t.getCodigoTicket(), actor,
+                    "Expediente individual completo", 2
+            );
+            XSSFCellStyle estiloHeader = crearEstiloHeaderExcel(wb);
+            XSSFCellStyle estiloPar = crearEstiloDatosExcel(wb, false);
+            XSSFCellStyle estiloImpar = crearEstiloDatosExcel(wb, true);
+
+            Row hRow = hoja.createRow(5);
+            crearCeldaTexto(hRow, 0, "Campo", estiloHeader);
+            crearCeldaTexto(hRow, 1, "Valor", estiloHeader);
+
+            List<String[]> datos = new ArrayList<>();
+            datos.add(new String[] { "Código de Ticket", valorSeguro(t.getCodigoTicket()) });
+            datos.add(new String[] { "Estado Actual", formatearEstadoTicket(t.getEstado()) });
+            datos.add(new String[] { "Asunto", valorSeguro(t.getAsunto()) });
+            datos.add(new String[] { "Categoría", valorSeguro(t.getCategoria()) });
+            datos.add(new String[] { "Prioridad Sugerida", t.getPrioridadSugerida() != null ? t.getPrioridadSugerida().name() : "" });
+            datos.add(new String[] { "Prioridad Aprobada", t.getPrioridadAprobada() != null ? t.getPrioridadAprobada().name() : "" });
+            datos.add(new String[] { "Solicitante", t.getSolicitante() != null ? t.getSolicitante().getNombresApellidos() : "" });
+            if (incluirCedula && t.getSolicitante() != null) {
+                datos.add(new String[] { "Cédula Solicitante", valorSeguro(t.getSolicitante().getCedula()) });
+            }
+            datos.add(new String[] { "Cargo Solicitante", t.getSolicitante() != null ? valorSeguro(t.getSolicitante().getCargo()) : "" });
+            datos.add(new String[] { "Sede", t.getSede() != null ? t.getSede().getNombre() : "" });
+            datos.add(new String[] { "Área Clínica", t.getArea() != null ? t.getArea().getNombre() : "" });
+            datos.add(new String[] { "Técnico Asignado", t.getTecnicoAsignado() != null ? t.getTecnicoAsignado().getNombresApellidos() : "Sin asignar" });
+            datos.add(new String[] { "Equipo Vinculado", t.getEquipo() != null ? t.getEquipo().getCodigoActivo() + " (" + t.getEquipo().getHostname() + ")" : "Sin equipo" });
+            datos.add(new String[] { "Fecha de Creación", formatearFecha(t.getFechaCreacion()) });
+            datos.add(new String[] { "Fecha de Primera Asignación", formatearFecha(t.getFechaAsignacion()) });
+            datos.add(new String[] { "Fecha de Primera Respuesta Efectiva", formatearFecha(t.getFechaPrimeraRespuesta()) });
+            datos.add(new String[] { "Fecha Límite SLA", formatearFecha(t.getFechaLimiteSla()) });
+            datos.add(new String[] { "Fecha de Resolución", formatearFecha(t.getFechaResolucion()) });
+            datos.add(new String[] { "Cumplimiento SLA", evaluarTextoSla(t) });
+            datos.add(new String[] { "Descripción del Reporte", valorSeguro(t.getDescripcion()) });
+            if (t.getSolucionAplicada() != null && !t.getSolucionAplicada().isBlank()) {
+                datos.add(new String[] { "Solución Técnica Aplicada", t.getSolucionAplicada() });
+            }
+            if (t.getMotivoAnulacion() != null && !t.getMotivoAnulacion().isBlank()) {
+                datos.add(new String[] { "Motivo de Anulación", t.getMotivoAnulacion() });
+            }
+
+            int r = 6;
+            for (int i = 0; i < datos.size(); i++) {
+                Row row = hoja.createRow(r++);
+                XSSFCellStyle st = (i % 2 == 0) ? estiloPar : estiloImpar;
+                crearCeldaTexto(row, 0, datos.get(i)[0], st);
+                crearCeldaTexto(row, 1, datos.get(i)[1], st);
+            }
+            hoja.setColumnWidth(0, 32 * 256);
+            hoja.setColumnWidth(1, 78 * 256);
+
+            XSSFSheet hojaHist = wb.createSheet("Historial y Evidencias");
+            escribirCabeceraCorporativaExcel(
+                    wb, hojaHist, "Historial de Comentarios y Evidencias — " + t.getCodigoTicket(),
+                    actor, comentarios.size() + " comentario(s), " + evidencias.size() + " evidencia(s)", 4
+            );
+            Row hc = hojaHist.createRow(5);
+            crearCeldaTexto(hc, 0, "Fecha / Hora", estiloHeader);
+            crearCeldaTexto(hc, 1, "Tipo", estiloHeader);
+            crearCeldaTexto(hc, 2, "Autor", estiloHeader);
+            crearCeldaTexto(hc, 3, "Detalle", estiloHeader);
+
+            int rh = 6;
+            int idx = 0;
+            for (ComentarioTicket c : comentarios) {
+                Row row = hojaHist.createRow(rh++);
+                XSSFCellStyle st = (idx++ % 2 == 0) ? estiloPar : estiloImpar;
+                crearCeldaTexto(row, 0, formatearFecha(c.getCreadoEn()), st);
+                crearCeldaTexto(row, 1, Boolean.TRUE.equals(c.getEsInterno()) ? "Nota Interna TI" : "Nota Pública", st);
+                crearCeldaTexto(row, 2, c.getAutor() != null ? c.getAutor().getNombresApellidos() : "", st);
+                crearCeldaTexto(row, 3, valorSeguro(c.getMensaje()), st);
+            }
+            for (EvidenciaTicket ev : evidencias) {
+                Row row = hojaHist.createRow(rh++);
+                XSSFCellStyle st = (idx++ % 2 == 0) ? estiloPar : estiloImpar;
+                crearCeldaTexto(row, 0, formatearFecha(ev.getSubidoEn()), st);
+                crearCeldaTexto(row, 1, "Evidencia Adjunta", st);
+                crearCeldaTexto(row, 2, ev.getSubidoPor() != null ? ev.getSubidoPor().getNombresApellidos() : "", st);
+                crearCeldaTexto(row, 3, ev.getNombreOriginal() + " (" + ev.getTipoMime() + ", " + ev.getPesoBytes() + " bytes)", st);
+            }
+            hojaHist.setColumnWidth(0, 22 * 256);
+            hojaHist.setColumnWidth(1, 20 * 256);
+            hojaHist.setColumnWidth(2, 28 * 256);
+            hojaHist.setColumnWidth(3, 72 * 256);
+
+            wb.write(out);
+            return out.toByteArray();
+        } catch (IOException ex) {
+            throw new IllegalStateException("No se pudo generar el expediente Excel del ticket.", ex);
+        }
+    }
+
+    private byte[] generarPdfHojaVidaTicket(
+            Ticket t,
+            List<ComentarioTicket> comentarios,
+            List<EvidenciaTicket> evidencias,
+            boolean incluirCedula,
+            Usuario actor) {
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Document doc = new Document(PageSize.A4, 34, 34, 32, 42);
+            PdfWriter writer = PdfWriter.getInstance(doc, out);
+            writer.setPageEvent(new PieDePaginaPdfEvent());
+            doc.open();
+
+            agregarEncabezadoPdf(
+                    doc,
+                    "Hoja de Vida del Ticket " + t.getCodigoTicket(),
+                    actor,
+                    "Expediente completo | Estado: " + formatearEstadoTicket(t.getEstado()),
+                    1
+            );
+
+            com.lowagie.text.Font fSec = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, PDF_INDIGO);
+            com.lowagie.text.Font fLbl = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, PDF_INDIGO);
+            com.lowagie.text.Font fVal = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, Color.DARK_GRAY);
+
+            PdfPTable ficha = new PdfPTable(new float[] { 2.4f, 4.6f });
+            ficha.setWidthPercentage(100);
+            ficha.setSpacingAfter(10f);
+
+            agregarFilaFichaPdf(ficha, "Código / Estado", t.getCodigoTicket() + " — " + formatearEstadoTicket(t.getEstado()), fLbl, fVal, false);
+            agregarFilaFichaPdf(ficha, "Asunto", valorSeguro(t.getAsunto()), fLbl, fVal, true);
+            agregarFilaFichaPdf(ficha, "Categoría", valorSeguro(t.getCategoria()), fLbl, fVal, false);
+            agregarFilaFichaPdf(ficha, "Prioridad (Sugerida / Aprobada)",
+                    (t.getPrioridadSugerida() != null ? t.getPrioridadSugerida().name() : "-") + " / "
+                            + (t.getPrioridadAprobada() != null ? t.getPrioridadAprobada().name() : "-"), fLbl, fVal, true);
+            String solInfo = t.getSolicitante() != null ? t.getSolicitante().getNombresApellidos() + " (" + valorSeguro(t.getSolicitante().getCargo()) + ")" : "-";
+            if (incluirCedula && t.getSolicitante() != null) {
+                solInfo += " — CC " + valorSeguro(t.getSolicitante().getCedula());
+            }
+            agregarFilaFichaPdf(ficha, "Solicitante", solInfo, fLbl, fVal, false);
+            agregarFilaFichaPdf(ficha, "Ubicación",
+                    (t.getSede() != null ? t.getSede().getNombre() : "-") + " / "
+                            + (t.getArea() != null ? t.getArea().getNombre() : "-"), fLbl, fVal, true);
+            agregarFilaFichaPdf(ficha, "Técnico Asignado",
+                    t.getTecnicoAsignado() != null ? t.getTecnicoAsignado().getNombresApellidos() : "Sin asignar", fLbl, fVal, false);
+            agregarFilaFichaPdf(ficha, "Equipo Vinculado",
+                    t.getEquipo() != null ? t.getEquipo().getCodigoActivo() + " (" + t.getEquipo().getHostname() + ")" : "Sin equipo vinculado", fLbl, fVal, true);
+            agregarFilaFichaPdf(ficha, "Creación / Asignación",
+                    formatearFecha(t.getFechaCreacion()) + "  |  " + formatearFecha(t.getFechaAsignacion()), fLbl, fVal, false);
+            agregarFilaFichaPdf(ficha, "Primera Respuesta / Resolución",
+                    formatearFecha(t.getFechaPrimeraRespuesta()) + "  |  " + formatearFecha(t.getFechaResolucion()), fLbl, fVal, true);
+            agregarFilaFichaPdf(ficha, "Límite SLA / Cumplimiento",
+                    formatearFecha(t.getFechaLimiteSla()) + "  (" + evaluarTextoSla(t) + ")", fLbl, fVal, false);
+            agregarFilaFichaPdf(ficha, "Descripción del Reporte", valorSeguro(t.getDescripcion()), fLbl, fVal, true);
+            if (t.getSolucionAplicada() != null && !t.getSolucionAplicada().isBlank()) {
+                agregarFilaFichaPdf(ficha, "Solución Técnica Aplicada", t.getSolucionAplicada(), fLbl, fVal, false);
+            }
+            if (t.getMotivoAnulacion() != null && !t.getMotivoAnulacion().isBlank()) {
+                agregarFilaFichaPdf(ficha, "Motivo de Anulación", t.getMotivoAnulacion(), fLbl, fVal, false);
+            }
+            doc.add(ficha);
+
+            Paragraph pCom = new Paragraph("Historial de Comentarios (" + comentarios.size() + ")", fSec);
+            pCom.setSpacingBefore(4f);
+            pCom.setSpacingAfter(4f);
+            doc.add(pCom);
+
+            if (comentarios.isEmpty()) {
+                doc.add(new Paragraph("Sin comentarios registrados.", fVal));
+            } else {
+                PdfPTable tblCom = new PdfPTable(new float[] { 1.7f, 1.3f, 1.8f, 4.2f });
+                tblCom.setWidthPercentage(100);
+                tblCom.setHeaderRows(1);
+                tblCom.setSpacingAfter(8f);
+                com.lowagie.text.Font fH = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8f, Color.WHITE);
+                for (String h : List.of("Fecha / Hora", "Tipo", "Autor", "Mensaje")) {
+                    PdfPCell ch = new PdfPCell(new Phrase(h, fH));
+                    ch.setBackgroundColor(PDF_INDIGO);
+                    ch.setPadding(4.5f);
+                    ch.setBorderColor(PDF_INDIGO);
+                    tblCom.addCell(ch);
+                }
+                for (int i = 0; i < comentarios.size(); i++) {
+                    ComentarioTicket c = comentarios.get(i);
+                    Color bg = (i % 2 == 1) ? PDF_BG_ALT : Color.WHITE;
+                    agregarCeldaPdf(tblCom, formatearFecha(c.getCreadoEn()), fVal, bg);
+                    agregarCeldaPdf(tblCom, Boolean.TRUE.equals(c.getEsInterno()) ? "Interna TI" : "Pública", fVal, bg);
+                    agregarCeldaPdf(tblCom, c.getAutor() != null ? c.getAutor().getNombresApellidos() : "-", fVal, bg);
+                    agregarCeldaPdf(tblCom, valorSeguro(c.getMensaje()), fVal, bg);
+                }
+                doc.add(tblCom);
+            }
+
+            Paragraph pEv = new Paragraph("Evidencias Adjuntas (" + evidencias.size() + ")", fSec);
+            pEv.setSpacingBefore(4f);
+            pEv.setSpacingAfter(4f);
+            doc.add(pEv);
+            if (evidencias.isEmpty()) {
+                doc.add(new Paragraph("Sin evidencias adjuntas.", fVal));
+            } else {
+                for (EvidenciaTicket ev : evidencias) {
+                    doc.add(new Paragraph("• " + ev.getNombreOriginal() + " — " + ev.getTipoMime()
+                            + " (" + ev.getPesoBytes() + " bytes) — Subido el " + formatearFecha(ev.getSubidoEn()), fVal));
+                }
+            }
+
+            doc.close();
+            return out.toByteArray();
+        } catch (Exception ex) {
+            throw new IllegalStateException("No se pudo generar el expediente PDF del ticket.", ex);
+        }
+    }
+
+    private void agregarFilaFichaPdf(
+            PdfPTable tabla,
+            String etiqueta,
+            String valor,
+            com.lowagie.text.Font fLbl,
+            com.lowagie.text.Font fVal,
+            boolean alt) {
+        Color bg = alt ? PDF_BG_ALT : Color.WHITE;
+        PdfPCell c1 = new PdfPCell(new Phrase(etiqueta, fLbl));
+        c1.setBackgroundColor(bg);
+        c1.setBorderColor(PDF_BORDER);
+        c1.setPadding(5f);
+        PdfPCell c2 = new PdfPCell(new Phrase(valor, fVal));
+        c2.setBackgroundColor(bg);
+        c2.setBorderColor(PDF_BORDER);
+        c2.setPadding(5f);
+        tabla.addCell(c1);
+        tabla.addCell(c2);
     }
 
     // =========================================================================
@@ -880,12 +1184,19 @@ public class ReporteExportService {
             EstadoTicket estado,
             PrioridadTicket prioridad,
             Long tecnicoId,
-            boolean incluirAnulados) {
+            boolean incluirAnulados,
+            String categoria,
+            String cargo,
+            String codigoEquipo) {
         LocalDateTime desde = fechaInicio != null ? fechaInicio.atStartOfDay() : null;
         LocalDateTime hasta = fechaFin != null ? fechaFin.atTime(LocalTime.MAX) : null;
         boolean mostrarAnulados = incluirAnulados || estado == EstadoTicket.ANULADO;
+        String filtroCat = (categoria == null || categoria.isBlank()) ? null : categoria.trim();
+        String filtroCargo = (cargo == null || cargo.isBlank()) ? null : cargo.trim();
+        String filtroEq = (codigoEquipo == null || codigoEquipo.isBlank()) ? null : codigoEquipo.trim();
         return ticketRepository.buscarParaExportacion(
-                desde, hasta, sedeId, areaId, estado, mostrarAnulados, EstadoTicket.ANULADO, prioridad, tecnicoId
+                desde, hasta, sedeId, areaId, estado, mostrarAnulados, EstadoTicket.ANULADO,
+                prioridad, tecnicoId, filtroCat, filtroCargo, filtroEq
         );
     }
 
@@ -913,7 +1224,10 @@ public class ReporteExportService {
             EstadoTicket estado,
             PrioridadTicket prioridad,
             Long tecnicoId,
-            boolean incluirAnulados) {
+            boolean incluirAnulados,
+            String categoria,
+            String cargo,
+            String codigoEquipo) {
         List<String> partes = new ArrayList<>();
         if (fechaInicio != null || fechaFin != null) {
             partes.add("Fechas: " + (fechaInicio != null ? fechaInicio : "Inicio")
@@ -924,6 +1238,15 @@ public class ReporteExportService {
         }
         if (areaId != null) {
             areaRepository.findById(areaId).ifPresent(a -> partes.add("Área: " + a.getNombre()));
+        }
+        if (categoria != null && !categoria.isBlank()) {
+            partes.add("Categoría: " + categoria.trim());
+        }
+        if (cargo != null && !cargo.isBlank()) {
+            partes.add("Cargo: " + cargo.trim());
+        }
+        if (codigoEquipo != null && !codigoEquipo.isBlank()) {
+            partes.add("Equipo: " + codigoEquipo.trim());
         }
         if (estado != null) {
             partes.add("Estado: " + formatearEstadoTicket(estado));

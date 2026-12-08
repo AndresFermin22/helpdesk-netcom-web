@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Gerencial de KPIs | NETCOM Soporte TI</title>
+    <title>Valforyen — Dashboard Gerencial de KPIs | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -16,7 +16,7 @@
                 <div>
                     <h1 class="card__title">Panel Gerencial de Indicadores (KPIs y SLA)</h1>
                     <p class="card__subtitle">
-                        Métricas operativas en tiempo real de mesa de ayuda, cumplimiento de acuerdos SLA e inventario institucional (RF-54 a RF-57).
+                        Métricas operativas en tiempo real de mesa de ayuda, cumplimiento de acuerdos de servicio e inventario institucional.
                     </p>
                 </div>
                 <div class="toolbar-actions">
@@ -111,13 +111,14 @@
                 <span class="kpi-box__number kpi-box__number--sm" th:text="${kpi.tiempoPromedioResolucion}">Sin datos</span>
                 <span class="kpi-box__label">Tiempo Prom. Resolución</span>
                 <span class="kpi-box__meta">
-                    Asignación prom.: <strong th:text="${kpi.tiempoPromedioAsignacion}">Sin datos</strong>
+                    Asignación: <strong th:text="${kpi.tiempoPromedioAsignacion}">Sin datos</strong>
+                    &bull; 1.ª Respuesta: <strong th:text="${kpi.tiempoPromedioPrimeraRespuesta}">Sin datos</strong>
                 </span>
             </div>
 
             <div class="kpi-box kpi-box--storage">
                 <span class="kpi-box__number kpi-box__number--sm" th:text="${kpi.almacenamientoMbTexto}">0.00 MB</span>
-                <span class="kpi-box__label">Evidencias Adjuntas (RF-56)</span>
+                <span class="kpi-box__label">Evidencias Adjuntas</span>
                 <span class="kpi-box__meta">
                     <strong th:text="${kpi.totalArchivosEvidencia}">0</strong> archivos &bull;
                     <span th:text="${kpi.porcentajeAlmacenamiento}">0</span>% de 500 MB
@@ -214,10 +215,10 @@
             </article>
         </section>
 
-        <!-- Top Áreas y Top Equipos con más fallos (RF-57) -->
+        <!-- Top Áreas y Top Equipos con más fallos -->
         <section class="dashboard-grid-2col" style="margin-top: 1.25rem;">
             <article class="card">
-                <h2 class="card__title">Top 5 Áreas con Mayor Incidencia (RF-57)</h2>
+                <h2 class="card__title">Top 5 Áreas con Mayor Incidencia</h2>
                 <p class="card__subtitle">Servicios asistenciales o administrativos con mayor demanda de soporte.</p>
                 <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.topAreas)}">
                     <div class="bar-chart-item" th:each="barra : ${kpi.topAreas}">
@@ -239,7 +240,7 @@
             </article>
 
             <article class="card">
-                <h2 class="card__title">Top 5 Equipos con Más Incidentes (RF-57)</h2>
+                <h2 class="card__title">Top 5 Equipos con Más Incidentes</h2>
                 <p class="card__subtitle">Computadores del inventario con mayor recurrencia de tickets vinculados.</p>
                 <div class="bar-chart-list" th:if="${!#lists.isEmpty(kpi.topEquipos)}">
                     <div class="bar-chart-item" th:each="barra : ${kpi.topEquipos}">
@@ -261,11 +262,57 @@
             </article>
         </section>
 
+        <!-- Evolución Mensual Comparativa (RF-57) -->
+        <section class="card" style="margin-top: 1.25rem;">
+            <div class="toolbar-row">
+                <div>
+                    <h2 class="card__title">Comparativo Mensual de Tickets</h2>
+                    <p class="card__subtitle">
+                        Evolución por mes de casos abiertos/reabiertos, en proceso y resueltos (excluyendo anulados).
+                    </p>
+                </div>
+                <div class="monthly-legend">
+                    <span class="monthly-legend__item"><i class="legend-dot legend-dot--indigo"></i> Abiertos</span>
+                    <span class="monthly-legend__item"><i class="legend-dot legend-dot--cyan"></i> En Proceso</span>
+                    <span class="monthly-legend__item"><i class="legend-dot legend-dot--green"></i> Resueltos</span>
+                </div>
+            </div>
+
+            <div class="monthly-chart" th:if="${!#lists.isEmpty(kpi.comparativoMensual)}">
+                <div class="monthly-row" th:each="mesItem : ${kpi.comparativoMensual}">
+                    <span class="monthly-row__label" th:text="${mesItem.mesEtiqueta}">Dic 2026</span>
+                    <div class="monthly-row__bars">
+                        <div class="monthly-bar-line">
+                            <div class="bar-track">
+                                <div class="bar-fill bar-fill--indigo" th:style="'width:' + ${mesItem.pctAbiertos} + '%'"></div>
+                            </div>
+                            <span class="monthly-bar-num" th:text="${mesItem.abiertos}">0</span>
+                        </div>
+                        <div class="monthly-bar-line">
+                            <div class="bar-track">
+                                <div class="bar-fill bar-fill--cyan" th:style="'width:' + ${mesItem.pctEnProceso} + '%'"></div>
+                            </div>
+                            <span class="monthly-bar-num" th:text="${mesItem.enProceso}">0</span>
+                        </div>
+                        <div class="monthly-bar-line">
+                            <div class="bar-track">
+                                <div class="bar-fill bar-fill--green" th:style="'width:' + ${mesItem.pctResueltos} + '%'"></div>
+                            </div>
+                            <span class="monthly-bar-num" th:text="${mesItem.resueltos}">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="empty-inline" th:if="${#lists.isEmpty(kpi.comparativoMensual)}">
+                No existen tickets registrados en el período para generar el comparativo mensual.
+            </p>
+        </section>
+
         <!-- Carga y Rendimiento por Técnico (RF-55) -->
         <section class="card" style="margin-top: 1.25rem;">
             <div class="toolbar-row">
                 <div>
-                    <h2 class="card__title">Carga y Rendimiento por Ingeniero de Soporte (RF-55)</h2>
+                    <h2 class="card__title">Carga y Rendimiento por Ingeniero de Soporte</h2>
                     <p class="card__subtitle">
                         Distribución de casos asignados, activos, resueltos y porcentaje de cumplimiento SLA individual.
                     </p>
@@ -273,7 +320,7 @@
             </div>
 
             <div class="table-responsive" th:if="${!#lists.isEmpty(kpi.cargaPorTecnico)}">
-                <table class="data-table">
+                <table class="netcom-table">
                     <thead>
                         <tr>
                             <th>Ingeniero / Técnico TI</th>
@@ -346,5 +393,7 @@
             </div>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

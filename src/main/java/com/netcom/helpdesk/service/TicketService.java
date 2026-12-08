@@ -16,7 +16,9 @@ import com.netcom.helpdesk.repository.TicketRepository;
 import com.netcom.helpdesk.repository.UsuarioRepository;
 import java.text.Normalizer;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -74,6 +76,8 @@ public class TicketService {
             "para", "pero", "como", "esta", "este", "esto", "unos", "unas",
             "sobre", "desde", "tiene", "tengo", "puede", "puedo", "falla", "error", "problema"
     );
+
+    private static final Object BLOQUEO_CONSECUTIVO_TICKET = new Object();
 
     private final TicketRepository ticketRepository;
     private final UsuarioRepository usuarioRepository;
@@ -227,27 +231,40 @@ public class TicketService {
         LocalDateTime ahora = LocalDateTime.now();
         int minutosResolucion = obtenerMinutosResolucionSla(dto.getPrioridadSugerida());
 
-        Ticket ticket = new Ticket();
-        ticket.setCodigoTicket(generarCodigoTicketConsecutivo());
-        ticket.setSolicitante(solicitante);
-        ticket.setSede(solicitante.getSede());
-        ticket.setArea(solicitante.getArea());
-        ticket.setCategoria(dto.getCategoria().trim());
-        ticket.setPrioridadSugerida(dto.getPrioridadSugerida());
-        ticket.setPrioridadAprobada(dto.getPrioridadSugerida());
-        ticket.setAsunto(dto.getAsunto().trim());
-        ticket.setDescripcion(dto.getDescripcion().trim());
-        ticket.setEstado(EstadoTicket.ABIERTO);
-        ticket.setFechaCreacion(ahora);
-        ticket.setFechaLimiteSla(ahora.plusMinutes(minutosResolucion));
+        Ticket guardado;
+        synchronized (BLOQUEO_CONSECUTIVO_TICKET) {
+            Ticket ticket = new Ticket();
+            ticket.setCodigoTicket(generarCodigoTicketConsecutivo());
+            ticket.setSolicitante(solicitante);
+            ticket.setSede(solicitante.getSede());
+            ticket.setArea(solicitante.getArea());
+            ticket.setCategoria(dto.getCategoria().trim());
+            ticket.setPrioridadSugerida(dto.getPrioridadSugerida());
+            ticket.setPrioridadAprobada(dto.getPrioridadSugerida());
+            ticket.setAsunto(dto.getAsunto().trim());
+            ticket.setDescripcion(dto.getDescripcion().trim());
+            ticket.setEstado(EstadoTicket.ABIERTO);
+            ticket.setFechaCreacion(ahora);
+            ticket.setFechaLimiteSla(ahora.plusMinutes(minutosResolucion));
 
-        Ticket guardado = ticketRepository.save(ticket);
+            guardado = ticketRepository.saveAndFlush(ticket);
+        }
 
         String detalleEvidencia = "sin evidencia adjunta";
         if (tieneEvidencia) {
             EvidenciaTicket evidenciaGuardada = evidenciaService.guardarEvidencia(guardado, solicitante, archivoEvidencia);
             detalleEvidencia = "con evidencia adjunta '" + evidenciaGuardada.getNombreOriginal() + "'";
         }
+
+        // RF-39: Aviso interno de apertura al solicitante
+        notificacionService.crearNotificacion(
+                solicitante,
+                guardado,
+                "TICKET_CREADO",
+                "Su ticket " + guardado.getCodigoTicket() + " (" + guardado.getAsunto()
+                        + ") fue registrado con prioridad " + guardado.getPrioridadSugerida().name()
+                        + " en estado ABIERTO."
+        );
 
         // RF-40: Alerta interna a TI según prioridad del nuevo ticket
         notificacionService.notificarEquipoTiPorPrioridad(guardado);
@@ -274,12 +291,16 @@ public class TicketService {
             String usuarioRed,
             String texto,
             EstadoTicket estado,
-            PrioridadTicket prioridad) {
+            PrioridadTicket prioridad,
+            LocalDate fechaInicio,
+            LocalDate fechaFin) {
         Usuario solicitante = obtenerSolicitanteConUbicacion(usuarioRed);
         Long uid = solicitante.getId();
 
         String filtroTexto = (texto == null || texto.isBlank()) ? null : texto.trim();
-        List<Ticket> tickets = ticketRepository.buscarTicketsSolicitante(uid, filtroTexto, estado, prioridad);
+        LocalDateTime desde = fechaInicio != null ? fechaInicio.atStartOfDay() : null;
+        LocalDateTime hasta = fechaFin != null ? fechaFin.atTime(LocalTime.MAX) : null;
+        List<Ticket> tickets = ticketRepository.buscarTicketsSolicitante(uid, filtroTexto, estado, prioridad, desde, hasta);
 
         long totalSinAnulados = ticketRepository.countBySolicitanteIdAndEstadoNot(uid, EstadoTicket.ANULADO);
         long totalAbiertos = ticketRepository.countBySolicitanteIdAndEstadoIn(uid, ESTADOS_ABIERTOS);
@@ -301,9 +322,17 @@ public class TicketService {
             Long areaId,
             Long tecnicoId,
             boolean sinAsignar,
-            boolean incluirAnulados) {
+            boolean incluirAnulados,
+            String categoria,
+            String codigoEquipo,
+            LocalDate fechaInicio,
+            LocalDate fechaFin) {
 
         String filtroTexto = (texto == null || texto.isBlank()) ? null : texto.trim();
+        String filtroCategoria = (categoria == null || categoria.isBlank()) ? null : categoria.trim();
+        String filtroEquipo = (codigoEquipo == null || codigoEquipo.isBlank()) ? null : codigoEquipo.trim();
+        LocalDateTime desde = fechaInicio != null ? fechaInicio.atStartOfDay() : null;
+        LocalDateTime hasta = fechaFin != null ? fechaFin.atTime(LocalTime.MAX) : null;
         boolean mostrarAnulados = incluirAnulados || estado == EstadoTicket.ANULADO;
         Long filtroTecnicoId = sinAsignar ? null : tecnicoId;
 
@@ -316,7 +345,11 @@ public class TicketService {
                 sedeId,
                 areaId,
                 filtroTecnicoId,
-                sinAsignar
+                sinAsignar,
+                filtroCategoria,
+                filtroEquipo,
+                desde,
+                hasta
         );
 
         Map<PrioridadTicket, Integer> umbralesSla = obtenerMapaUmbralAlertaSla();
@@ -536,7 +569,7 @@ public class TicketService {
             throw new IllegalArgumentException("Debe seleccionar la nueva prioridad aprobada.");
         }
         if (motivoCambio == null || motivoCambio.isBlank()) {
-            throw new IllegalArgumentException("Debe indicar obligatoriamente el motivo del cambio de prioridad (RF-32).");
+            throw new IllegalArgumentException("Debe indicar obligatoriamente el motivo del cambio de prioridad.");
         }
         if (nuevaPrioridad == ticket.getPrioridadAprobada()) {
             throw new IllegalArgumentException("La prioridad seleccionada ya es la prioridad vigente del ticket.");
@@ -576,15 +609,7 @@ public class TicketService {
                 actor.getId()
         );
 
-        if (nuevaPrioridad == PrioridadTicket.ALTA || nuevaPrioridad == PrioridadTicket.CRITICA) {
-            notificacionService.notificarAdministradores(
-                    ticket,
-                    "PRIORIDAD_ESCALADA",
-                    "El ticket " + ticket.getCodigoTicket() + " cambió a prioridad " + nuevaPrioridad.name()
-                            + " por " + actor.getNombresApellidos() + ".",
-                    actor.getId()
-            );
-        }
+        notificacionService.notificarCambioPrioridadTi(ticket, actor, prioridadAnterior, nuevaPrioridad);
 
         bitacoraService.registrar(
                 actor,
@@ -594,6 +619,58 @@ public class TicketService {
                 "Prioridad aprobada del ticket " + ticket.getCodigoTicket() + " modificada de "
                         + prioridadAnterior.name() + " a " + nuevaPrioridad.name()
                         + " por '" + actor.getUsuarioRed() + "'. Motivo: " + motivoLimpio + " (RF-32).",
+                ipOrigen
+        );
+    }
+
+    /**
+     * Corrección auditada de la categoría técnica de un ticket (RF-32).
+     */
+    @Transactional
+    public void cambiarCategoria(
+            Long ticketId,
+            String nuevaCategoria,
+            String motivoCambio,
+            String usuarioRedActor,
+            String ipOrigen) {
+        Usuario actor = exigirPersonalTi(usuarioRedActor);
+        Ticket ticket = obtenerTicketPorId(ticketId);
+        exigirTicketNoCerrado(ticket);
+
+        if (nuevaCategoria == null || nuevaCategoria.isBlank()) {
+            throw new IllegalArgumentException("Debe seleccionar la nueva categoría técnica.");
+        }
+        String categoriaLimpia = truncar(nuevaCategoria.trim(), 80);
+        if (categoriaLimpia.equalsIgnoreCase(ticket.getCategoria())) {
+            throw new IllegalArgumentException("La categoría seleccionada ya es la categoría vigente del ticket.");
+        }
+        if (motivoCambio == null || motivoCambio.isBlank()) {
+            throw new IllegalArgumentException("Debe indicar obligatoriamente el motivo del cambio de categoría.");
+        }
+
+        String categoriaAnterior = ticket.getCategoria();
+        String motivoLimpio = truncar(motivoCambio.trim(), 300);
+
+        ticket.setCategoria(categoriaLimpia);
+        ticketRepository.save(ticket);
+
+        notificacionService.crearNotificacion(
+                ticket.getSolicitante(),
+                ticket,
+                "CATEGORIA_ACTUALIZADA",
+                "La categoría técnica de su ticket " + ticket.getCodigoTicket() + " cambió de '"
+                        + categoriaAnterior + "' a '" + categoriaLimpia + "'. Motivo: " + motivoLimpio,
+                actor.getId()
+        );
+
+        bitacoraService.registrar(
+                actor,
+                "TICKET_CATEGORIA_CAMBIADA",
+                "TICKET",
+                ticket.getCodigoTicket(),
+                "Categoría del ticket " + ticket.getCodigoTicket() + " modificada de '"
+                        + categoriaAnterior + "' a '" + categoriaLimpia
+                        + "' por '" + actor.getUsuarioRed() + "'. Motivo: " + motivoLimpio + " (RF-32).",
                 ipOrigen
         );
     }
@@ -617,11 +694,11 @@ public class TicketService {
         }
         if (nuevoEstado == EstadoTicket.RESUELTO) {
             throw new IllegalArgumentException(
-                    "Para resolver el ticket debe utilizar el formulario de Resolución documentando la solución aplicada (RF-36).");
+                    "Para resolver el ticket debe utilizar el formulario de Resolución documentando la solución aplicada.");
         }
         if (nuevoEstado == EstadoTicket.ANULADO) {
             throw new IllegalArgumentException(
-                    "Para anular el ticket debe utilizar el flujo exclusivo de Anulación justificada (RF-37).");
+                    "Para anular el ticket debe utilizar el flujo exclusivo de Anulación justificada.");
         }
 
         EstadoTicket estadoAnterior = ticket.getEstado();
@@ -629,7 +706,7 @@ public class TicketService {
         if (!permitidos.contains(nuevoEstado)) {
             throw new IllegalArgumentException(
                     "Transición de estado no autorizada: no es posible pasar de "
-                            + estadoAnterior.name() + " a " + nuevoEstado.name() + " (RF-34).");
+                            + estadoAnterior.name() + " a " + nuevoEstado.name() + ".");
         }
 
         // Si pasa a EN_PROCESO sin técnico asignado, autoasigna al técnico que inicia la atención (RF-31)
@@ -686,25 +763,29 @@ public class TicketService {
                 && estadoAnterior != EstadoTicket.REABIERTO) {
             throw new IllegalArgumentException(
                     "No es posible marcar como RESUELTO un ticket en estado " + estadoAnterior.name()
-                            + ". Debe estar asignado y En Proceso previamente (RF-34).");
+                            + ". Debe estar asignado y En Proceso previamente.");
         }
 
         if (solucionAplicada == null || solucionAplicada.isBlank()) {
             throw new IllegalArgumentException(
-                    "Debe documentar obligatoriamente el diagnóstico y la solución técnica aplicada (RF-36).");
+                    "Debe documentar obligatoriamente el diagnóstico y la solución técnica aplicada.");
         }
 
+        LocalDateTime ahora = LocalDateTime.now();
         if (ticket.getTecnicoAsignado() == null) {
             ticket.setTecnicoAsignado(actor);
             if (ticket.getFechaAsignacion() == null) {
-                ticket.setFechaAsignacion(LocalDateTime.now());
+                ticket.setFechaAsignacion(ahora);
             }
+        }
+        if (ticket.getFechaPrimeraRespuesta() == null) {
+            ticket.setFechaPrimeraRespuesta(ahora);
         }
 
         String solucionLimpia = solucionAplicada.trim();
         ticket.setEstado(EstadoTicket.RESUELTO);
         ticket.setSolucionAplicada(solucionLimpia);
-        ticket.setFechaResolucion(LocalDateTime.now());
+        ticket.setFechaResolucion(ahora);
         Ticket guardado = ticketRepository.save(ticket);
 
         // RF-41: Única notificación consolidada al solicitante con estado y solución aplicada
@@ -743,14 +824,14 @@ public class TicketService {
         Usuario actor = obtenerUsuarioAutenticado(usuarioRedActor);
         if (actor.getRol() != RolUsuario.ADMINISTRADOR_TI) {
             throw new AccessDeniedException(
-                    "Únicamente el Administrador de TI está autorizado para anular tickets (RF-07, RF-08, RF-37).");
+                    "Únicamente el Administrador de TI está autorizado para anular tickets.");
         }
 
         Ticket ticket = obtenerTicketPorId(ticketId);
         exigirTicketNoCerrado(ticket);
 
         if (motivoAnulacion == null || motivoAnulacion.isBlank()) {
-            throw new IllegalArgumentException("Debe escribir obligatoriamente la justificación para anular el ticket (RF-37).");
+            throw new IllegalArgumentException("Debe escribir obligatoriamente la justificación para anular el ticket.");
         }
 
         String motivoLimpio = truncar(motivoAnulacion.trim(), 300);
@@ -811,12 +892,22 @@ public class TicketService {
         comentario.setEsInterno(esInternoEfectivo);
         comentarioTicketRepository.save(comentario);
 
+        // RF-31: Registrar fecha de Primera Respuesta Efectiva al primer comentario público del personal TI
+        boolean actualizoTicket = false;
+        if (esTi && !esInternoEfectivo && ticket.getFechaPrimeraRespuesta() == null) {
+            ticket.setFechaPrimeraRespuesta(LocalDateTime.now());
+            actualizoTicket = true;
+        }
+
         // RF-26: Si el solicitante confirma entrega de información solicitada, pasa a EN_PROCESO
         boolean retomoEnProceso = false;
         if (!esTi && ticket.getEstado() == EstadoTicket.PENDIENTE_INFORMACION && confirmarEntregaInfo) {
             ticket.setEstado(EstadoTicket.EN_PROCESO);
-            ticketRepository.save(ticket);
+            actualizoTicket = true;
             retomoEnProceso = true;
+        }
+        if (actualizoTicket) {
+            ticketRepository.save(ticket);
         }
 
         // Notificaciones (RF-35 y RF-41): NUNCA notificar al solicitante por una nota interna
@@ -909,7 +1000,7 @@ public class TicketService {
         Usuario actor = obtenerUsuarioAutenticado(usuarioRedActor);
 
         if (!esTitularTicket(ticket, actor)) {
-            throw new AccessDeniedException("Únicamente el titular del ticket puede solicitar su reapertura (RF-27).");
+            throw new AccessDeniedException("Únicamente el titular del ticket puede solicitar su reapertura.");
         }
         if (ticket.getEstado() != EstadoTicket.RESUELTO) {
             throw new IllegalArgumentException("Solo se pueden reabrir tickets que se encuentren en estado RESUELTO.");
@@ -918,11 +1009,11 @@ public class TicketService {
                 || LocalDateTime.now().isAfter(ticket.getFechaResolucion().plusDays(DIAS_PLAZO_REAPERTURA))) {
             throw new IllegalArgumentException(
                     "El plazo máximo de " + DIAS_PLAZO_REAPERTURA
-                            + " días calendario para reabrir este ticket ya ha vencido (RF-27).");
+                            + " días calendario para reabrir este ticket ya ha vencido.");
         }
         if (motivoReapertura == null || motivoReapertura.isBlank()) {
             throw new IllegalArgumentException(
-                    "Debe escribir obligatoriamente el motivo por el cual persiste la falla (RF-27).");
+                    "Debe escribir obligatoriamente el motivo por el cual persiste la falla.");
         }
 
         String motivoLimpio = motivoReapertura.trim();

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Ticket ' + ${ticket.codigoTicket} + ' | NETCOM Soporte TI'">
-        Incidencia Registrada | NETCOM Soporte TI
+    <title th:text="'Valforyen — Ticket ' + ${ticket.codigoTicket} + ' | NETCOM Help Desk'">
+        Valforyen — Incidencia Registrada | NETCOM Help Desk
     </title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
@@ -20,7 +20,7 @@
 
                 <h1 class="auth-card__title">&iexcl;Incidencia Registrada!</h1>
                 <p class="auth-card__subtitle">
-                    El equipo de Soporte TI ha recibido su reporte y lo atenderá de acuerdo con los tiempos de servicio establecidos (RF-22).
+                    El equipo de Soporte TI ha recibido su reporte y lo atenderá de acuerdo con los tiempos de servicio establecidos.
                 </p>
 
                 <!-- Caja punteada destacada con el código consecutivo único (PanelTicketCreado / RF-22) -->
@@ -115,5 +115,7 @@
             </div>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

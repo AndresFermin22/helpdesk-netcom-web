@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administración de Usuarios | NETCOM Soporte TI</title>
+    <title>Valforyen — Administración de Usuarios | NETCOM Help Desk</title>
     <link rel="stylesheet" th:href="@{/css/netcom.css}">
 </head>
 <body>
@@ -33,7 +33,7 @@
                 <div>
                     <h1 class="card__title">Directorio General de Colaboradores</h1>
                     <p class="card__subtitle">
-                        Administración de cuentas, roles y estados de acceso institucional (RF-12 a RF-17).
+                        Administración de cuentas, roles y estados de acceso institucional.
                     </p>
                 </div>
                 <a class="btn btn-primary" th:href="@{/admin/usuarios/nuevo}">
@@ -93,6 +93,15 @@
                             th:selected="${filtroEstado != null and filtroEstado == e}">
                             Estado
                         </option>
+                    </select>
+                </div>
+
+                <div class="filter-form__field">
+                    <label class="filter-form__label" for="filtroSize">Por página</label>
+                    <select class="form-control" id="filtroSize" name="size">
+                        <option value="25" th:selected="${filtroSize == 25}">25 registros</option>
+                        <option value="50" th:selected="${filtroSize == 50}">50 registros</option>
+                        <option value="100" th:selected="${filtroSize == 100}">100 registros</option>
                     </select>
                 </div>
 
@@ -178,7 +187,35 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Paginación RNF-05 -->
+            <nav class="pagination-bar" aria-label="Paginación de colaboradores" th:if="${pagina != null and pagina.totalRegistros > 0}">
+                <span class="pagination-bar__info">
+                    Mostrando <strong th:text="${pagina.desdeRegistro}">1</strong>–<strong th:text="${pagina.hastaRegistro}">25</strong>
+                    de <strong th:text="${pagina.totalRegistros}">25</strong> colaborador(es)
+                    (Página <span th:text="${pagina.paginaActual}">1</span> de <span th:text="${pagina.totalPaginas}">1</span>)
+                </span>
+                <div class="pagination-bar__controls" th:if="${pagina.totalPaginas > 1}">
+                    <a class="page-btn"
+                       th:if="${pagina.tieneAnterior}"
+                       th:href="@{/admin/usuarios(q=${filtroQ},sedeId=${filtroSedeId},rol=${filtroRol},estado=${filtroEstado},size=${filtroSize},page=${pagina.paginaActual - 1})}">
+                        &laquo; Anterior
+                    </a>
+                    <a class="page-btn"
+                       th:each="numPag : ${pagina.paginasVisibles}"
+                       th:classappend="${numPag == pagina.paginaActual} ? ' page-btn--active' : ''"
+                       th:href="@{/admin/usuarios(q=${filtroQ},sedeId=${filtroSedeId},rol=${filtroRol},estado=${filtroEstado},size=${filtroSize},page=${numPag})}"
+                       th:text="${numPag}">1</a>
+                    <a class="page-btn"
+                       th:if="${pagina.tieneSiguiente}"
+                       th:href="@{/admin/usuarios(q=${filtroQ},sedeId=${filtroSedeId},rol=${filtroRol},estado=${filtroEstado},size=${filtroSize},page=${pagina.paginaActual + 1})}">
+                        Siguiente &raquo;
+                    </a>
+                </div>
+            </nav>
         </section>
     </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
