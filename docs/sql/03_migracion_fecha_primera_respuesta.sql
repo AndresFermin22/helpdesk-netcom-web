@@ -11,3 +11,8 @@ ALTER TABLE tickets
 
 -- Verificación rápida de estructura (opcional)
 SHOW COLUMNS FROM tickets LIKE 'fecha_primera_respuesta';
+
+USE helpdesk_netcom;
+ALTER TABLE tickets
+  ADD COLUMN fecha_primera_respuesta DATETIME NULL AFTER fecha_asignacion;
+DESCRIBE tickets;

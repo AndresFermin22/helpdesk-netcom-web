@@ -1140,7 +1140,7 @@ public class ReporteExportService {
                 return;
             }
             PdfContentByte cb = writer.getDirectContent();
-            String izquierda = "NETCOM Help Desk & Inventario — Clínica Girón (Documento oficial generado por el sistema)";
+            String izquierda = "Valforyen — NETCOM Ingeniería S.A.S. (Clínica Girón) | Documento oficial generado por el sistema";
             String derecha = "Página " + writer.getPageNumber() + " de ";
 
             float y = document.bottom() - 16;
