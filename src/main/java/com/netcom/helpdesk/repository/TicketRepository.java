@@ -32,6 +32,15 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     long countBySolicitanteIdAndEstadoNot(Long solicitanteId, EstadoTicket estadoExcluido);
 
+    long countByEstadoNot(EstadoTicket estadoExcluido);
+
+    long countByEstadoIn(Collection<EstadoTicket> estados);
+
+    long countByEstadoInAndPrioridadAprobadaIn(
+            Collection<EstadoTicket> estados,
+            Collection<PrioridadTicket> prioridades
+    );
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE Ticket t
@@ -84,4 +93,46 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("estado") EstadoTicket estado,
             @Param("prioridad") PrioridadTicket prioridad
     );
+
+    @Query("""
+        SELECT t FROM Ticket t
+        JOIN FETCH t.solicitante sol
+        JOIN FETCH t.sede s
+        JOIN FETCH t.area a
+        LEFT JOIN FETCH t.tecnicoAsignado tec
+        WHERE (:texto IS NULL
+               OR LOWER(t.codigoTicket) LIKE LOWER(CONCAT('%', :texto, '%'))
+               OR LOWER(t.asunto) LIKE LOWER(CONCAT('%', :texto, '%'))
+               OR LOWER(sol.nombresApellidos) LIKE LOWER(CONCAT('%', :texto, '%'))
+               OR LOWER(sol.usuarioRed) LIKE LOWER(CONCAT('%', :texto, '%')))
+          AND (:estado IS NULL OR t.estado = :estado)
+          AND (:mostrarAnulados = true OR t.estado <> :estadoAnulado)
+          AND (:prioridad IS NULL OR t.prioridadAprobada = :prioridad)
+          AND (:sedeId IS NULL OR s.id = :sedeId)
+          AND (:areaId IS NULL OR a.id = :areaId)
+          AND (:sinAsignar = false OR t.tecnicoAsignado IS NULL)
+          AND (:tecnicoId IS NULL OR tec.id = :tecnicoId)
+        ORDER BY t.fechaCreacion DESC
+        """)
+    List<Ticket> buscarBandejaGlobal(
+            @Param("texto") String texto,
+            @Param("estado") EstadoTicket estado,
+            @Param("mostrarAnulados") boolean mostrarAnulados,
+            @Param("estadoAnulado") EstadoTicket estadoAnulado,
+            @Param("prioridad") PrioridadTicket prioridad,
+            @Param("sedeId") Long sedeId,
+            @Param("areaId") Long areaId,
+            @Param("tecnicoId") Long tecnicoId,
+            @Param("sinAsignar") boolean sinAsignar
+    );
+
+    @Query("""
+        SELECT t FROM Ticket t
+        JOIN FETCH t.solicitante sol
+        LEFT JOIN FETCH t.tecnicoAsignado tec
+        WHERE t.estado IN :estadosActivos
+          AND t.fechaLimiteSla IS NOT NULL
+        ORDER BY t.fechaLimiteSla ASC
+        """)
+    List<Ticket> findActivosConSla(@Param("estadosActivos") Collection<EstadoTicket> estadosActivos);
 }

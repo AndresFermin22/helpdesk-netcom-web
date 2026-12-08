@@ -54,6 +54,8 @@ public class SecurityConfig {
                 .requestMatchers("/ti/**").hasAnyRole("ADMINISTRADOR_TI", "INGENIERO_SOPORTE")
                 .requestMatchers(
                         "/mis-tickets/**",
+                        "/tickets/**",
+                        "/notificaciones/**",
                         "/evidencias/**",
                         "/perfil",
                         "/perfil/**",

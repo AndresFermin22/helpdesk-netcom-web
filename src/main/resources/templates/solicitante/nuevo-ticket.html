@@ -43,7 +43,7 @@
                             &bull; Estado: <span th:text="${dup.estado.name()}">ABIERTO</span>)
                         </span>
                     </div>
-                    <a class="btn-link-edit" th:href="@{/mis-tickets/{id}/confirmacion(id=${dup.id})}">
+                    <a class="btn-link-edit" th:href="@{/tickets/{id}(id=${dup.id})}">
                         Ver ticket existente
                     </a>
                 </li>

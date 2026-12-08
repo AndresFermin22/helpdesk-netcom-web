@@ -109,6 +109,7 @@
 
                 <div class="form-footer-actions" style="justify-content: center;">
                     <a class="btn-outline" th:href="@{/mis-tickets}">Ver mis tickets</a>
+                    <a class="btn btn-secondary" th:href="@{/tickets/{id}(id=${ticket.id})}">Abrir expediente</a>
                     <a class="btn btn-primary" th:href="@{/mis-tickets/nuevo}">Registrar otro</a>
                 </div>
             </div>

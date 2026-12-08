@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones | NETCOM Soporte TI</title>
+    <link rel="stylesheet" th:href="@{/css/netcom.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/navbar :: navbar('Centro de Notificaciones')}"></header>
+
+    <main class="page-container">
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Notificaciones actualizadas.
+        </div>
+
+        <section class="card">
+            <div class="toolbar-row">
+                <div>
+                    <h1 class="card__title">Bandeja Interna de Notificaciones</h1>
+                    <p class="card__subtitle">
+                        Alertas de tickets, avances, reaperturas y recordatorios SLA (RF-38 a RF-42).
+                    </p>
+                </div>
+                <div class="filter-form__actions">
+                    <span class="badge badge--indigo">
+                        <span th:text="${totalNoLeidas}">0</span> sin leer
+                    </span>
+                    <form th:if="${totalNoLeidas > 0}" th:action="@{/notificaciones/leer-todas}" method="post" style="margin: 0;">
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            Marcar todas como leídas
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="notif-empty" th:if="${#lists.isEmpty(notificaciones)}">
+                No tiene notificaciones registradas en este momento.
+            </div>
+
+            <ul class="notif-list" th:if="${!#lists.isEmpty(notificaciones)}">
+                <li th:each="n : ${notificaciones}"
+                    class="notif-item"
+                    th:classappend="${!n.leida} ? ' notif-item--unread' : ''">
+                    <div class="notif-item__content">
+                        <div class="notif-item__top">
+                            <span
+                                class="notif-type-tag"
+                                th:classappend="${n.tipo == 'SLA_100'} ? ' notif-type-tag--danger' : (${n.tipo == 'SLA_75'} ? ' notif-type-tag--warn' : ' notif-type-tag--info')"
+                                th:text="${n.tipo}">
+                                TIPO
+                            </span>
+                            <span class="badge badge--active" th:if="${!n.leida}" style="padding: 0.12rem 0.5rem; font-size: 0.72rem;">Nueva</span>
+                            <span class="cell-sub" th:text="${#temporals.format(n.creadoEn, 'dd/MM/yyyy hh:mm a')}">fecha</span>
+                        </div>
+                        <p class="notif-item__message" th:text="${n.mensaje}">Mensaje de notificación</p>
+                    </div>
+
+                    <div class="notif-item__actions">
+                        <a th:if="${n.ticket != null}"
+                           class="btn-link-edit"
+                           th:href="@{/tickets/{id}(id=${n.ticket.id})}">
+                            Ver <span th:text="${n.ticket.codigoTicket}">TK-0001</span>
+                        </a>
+
+                        <form th:if="${!n.leida}"
+                              th:action="@{/notificaciones/{id}/leer(id=${n.id})}"
+                              method="post"
+                              style="margin: 0;">
+                            <button type="submit" class="btn-outline btn-sm">
+                                Marcar leída
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

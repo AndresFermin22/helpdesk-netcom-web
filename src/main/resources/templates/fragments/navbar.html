@@ -27,6 +27,18 @@
             </nav>
 
             <div class="netcom-navbar__user" th:if="${navAutenticado}">
+                <a class="btn-nav-notif"
+                   th:classappend="${notificacionesNoLeidas != null and notificacionesNoLeidas > 0} ? ' btn-nav-notif--unread' : ''"
+                   th:href="@{/notificaciones}"
+                   aria-label="Notificaciones">
+                    <span>Notificaciones</span>
+                    <span class="notif-badge"
+                          th:classappend="${notificacionesNoLeidas != null and notificacionesNoLeidas > 0} ? ' notif-badge--alert' : ''"
+                          th:text="${notificacionesNoLeidas != null ? notificacionesNoLeidas : 0}">
+                        0
+                    </span>
+                </a>
+
                 <div class="netcom-navbar__identity">
                     <span class="netcom-navbar__name" th:text="${navNombreUsuario}">Usuario</span>
                     <span class="netcom-navbar__role" th:text="${navRolEtiqueta}">Rol</span>

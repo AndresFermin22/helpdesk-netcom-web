@@ -35,6 +35,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     long countByRolAndEstado(RolUsuario rol, EstadoUsuario estado);
 
+    List<Usuario> findByRolInAndEstadoOrderByNombresApellidosAsc(
+            Collection<RolUsuario> roles,
+            EstadoUsuario estado
+    );
+
     List<Usuario> findByRolInAndEstadoAndIdNotOrderByNombresApellidosAsc(
             Collection<RolUsuario> roles,
             EstadoUsuario estado,

@@ -9,4 +9,7 @@ public interface ComentarioTicketRepository extends JpaRepository<ComentarioTick
 
     @EntityGraph(attributePaths = {"autor"})
     List<ComentarioTicket> findByTicketIdOrderByCreadoEnAsc(Long ticketId);
+
+    @EntityGraph(attributePaths = {"autor"})
+    List<ComentarioTicket> findByTicketIdAndEsInternoFalseOrderByCreadoEnAsc(Long ticketId);
 }
