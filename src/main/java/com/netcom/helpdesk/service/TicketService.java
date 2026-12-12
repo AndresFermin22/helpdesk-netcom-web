@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,11 +40,24 @@ public class TicketService {
     public static final int DIAS_PLAZO_REAPERTURA = 5;
 
     public static final List<String> CATEGORIAS_OFICIALES = List.of(
-            "Hardware (PC, Impresoras)",
-            "Software (Historia Clínica)",
-            "Redes (Sin Internet)",
-            "Periféricos / Telefonía"
+            "Hardware",
+            "Software",
+            "Redes y Conectividad",
+            "Periféricos y Telefonía",
+            "Accesos y Correo"
     );
+
+    public static final Map<String, String> CATEGORIAS_CON_DESCRIPCION;
+
+    static {
+        Map<String, String> mapa = new LinkedHashMap<>();
+        mapa.put("Hardware", "Hardware (Computador, monitor, impresora, escáner, UPS, teclado, mouse, no enciende)");
+        mapa.put("Software", "Software (Windows, Office, Adobe Reader, Historia Clínica / Sistema GD, drivers de impresora, antivirus)");
+        mapa.put("Redes y Conectividad", "Redes y Conectividad (Cableado suelto o dañado, sin red por cable, sin Wi-Fi, red lenta, carpetas compartidas)");
+        mapa.put("Periféricos y Telefonía", "Periféricos y Telefonía (Teléfono IP, extensión, diadema, lector de códigos, cámara web)");
+        mapa.put("Accesos y Correo", "Accesos y Correo (Cuenta de red, correo institucional, permisos de carpetas, bloqueo de usuario)");
+        CATEGORIAS_CON_DESCRIPCION = Collections.unmodifiableMap(mapa);
+    }
 
     public static final List<EstadoTicket> ESTADOS_ACTIVOS = List.of(
             EstadoTicket.ABIERTO,
@@ -213,6 +227,10 @@ public class TicketService {
         if (dto.getCategoria() == null || dto.getCategoria().isBlank()) {
             throw new IllegalArgumentException("Debe seleccionar una categoría técnica.");
         }
+        String categoriaLimpia = dto.getCategoria().trim();
+        if (!CATEGORIAS_OFICIALES.contains(categoriaLimpia)) {
+            throw new IllegalArgumentException("La categoría técnica seleccionada no es válida.");
+        }
         if (dto.getPrioridadSugerida() == null) {
             throw new IllegalArgumentException("Debe seleccionar una prioridad sugerida.");
         }
@@ -238,7 +256,7 @@ public class TicketService {
             ticket.setSolicitante(solicitante);
             ticket.setSede(solicitante.getSede());
             ticket.setArea(solicitante.getArea());
-            ticket.setCategoria(dto.getCategoria().trim());
+            ticket.setCategoria(categoriaLimpia);
             ticket.setPrioridadSugerida(dto.getPrioridadSugerida());
             ticket.setPrioridadAprobada(dto.getPrioridadSugerida());
             ticket.setAsunto(dto.getAsunto().trim());
@@ -640,7 +658,10 @@ public class TicketService {
         if (nuevaCategoria == null || nuevaCategoria.isBlank()) {
             throw new IllegalArgumentException("Debe seleccionar la nueva categoría técnica.");
         }
-        String categoriaLimpia = truncar(nuevaCategoria.trim(), 80);
+        String categoriaLimpia = nuevaCategoria.trim();
+        if (!CATEGORIAS_OFICIALES.contains(categoriaLimpia)) {
+            throw new IllegalArgumentException("La categoría técnica seleccionada no es válida.");
+        }
         if (categoriaLimpia.equalsIgnoreCase(ticket.getCategoria())) {
             throw new IllegalArgumentException("La categoría seleccionada ya es la categoría vigente del ticket.");
         }

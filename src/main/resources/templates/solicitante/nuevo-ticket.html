@@ -123,7 +123,7 @@
                             th:field="*{categoria}"
                             required>
                             <option value="">Seleccione una categoría...</option>
-                            <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}">Categoría</option>
+                            <option th:each="catEntry : ${categorias}" th:value="${catEntry.key}" th:text="${catEntry.value}">Categoría</option>
                         </select>
                         <span class="field-error" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></span>
                     </div>
@@ -156,7 +156,7 @@
                         id="asunto"
                         th:field="*{asunto}"
                         maxlength="180"
-                        placeholder="Ej. No enciende el computador del consultorio 3"
+                        placeholder="Resuma brevemente el incidente presentado"
                         required>
                     <span class="field-error" th:if="${#fields.hasErrors('asunto')}" th:errors="*{asunto}"></span>
                 </div>

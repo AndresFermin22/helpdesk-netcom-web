@@ -10,17 +10,55 @@
     <header th:replace="~{fragments/navbar :: navbar('Centro de Perfil')}"></header>
 
     <main class="page-container">
+        <div th:if="${mensajeExito != null}" class="alert alert-success" role="status" th:text="${mensajeExito}">
+            Perfil actualizado.
+        </div>
+        <div th:if="${errorFoto != null}" class="alert alert-danger" role="alert" th:text="${errorFoto}">
+            Error al cargar foto de perfil.
+        </div>
+
         <div class="profile-layout">
             <!-- Tarjeta izquierda: Ficha institucional de solo lectura (RF-18) -->
             <section class="card" aria-label="Datos laborales del colaborador">
                 <div class="profile-card__header">
-                    <div class="profile-avatar" aria-hidden="true"
-                         th:text="${#strings.substring(perfil.nombresApellidos, 0, 1).toUpperCase()}">
-                        U
+                    <div class="profile-avatar"
+                         th:classappend="${perfil.tieneFotoPerfil} ? ' profile-avatar--photo' : ''"
+                         aria-label="Avatar del colaborador">
+                        <img th:if="${perfil.tieneFotoPerfil}"
+                             class="profile-avatar__img"
+                             th:src="@{/perfil/foto/actual}"
+                             alt="Foto de perfil">
+                        <span th:unless="${perfil.tieneFotoPerfil}"
+                              th:text="${perfil.iniciales}">U</span>
                     </div>
                     <h1 class="profile-card__name" th:text="${perfil.nombresApellidos}">Nombre Completo</h1>
                     <p class="profile-card__cargo" th:text="${perfil.cargo}">Cargo Institucional</p>
                     <span class="badge badge--indigo" th:text="${perfil.rolEtiqueta}">Rol</span>
+
+                    <div class="profile-photo-controls">
+                        <form th:action="@{/perfil/foto}" method="post" enctype="multipart/form-data" class="profile-photo-form">
+                            <input
+                                class="form-control form-control--sm"
+                                type="file"
+                                id="archivoFoto"
+                                name="archivoFoto"
+                                accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                                required>
+                            <button type="submit" class="btn btn-secondary btn-sm btn-block">
+                                Subir Foto de Perfil
+                            </button>
+                            <span class="form-hint">Solo imágenes .jpg o .png (máx. 2,00 MB)</span>
+                        </form>
+                        <form th:if="${perfil.tieneFotoPerfil}"
+                              th:action="@{/perfil/foto/eliminar}"
+                              method="post"
+                              class="profile-photo-remove-form"
+                              onsubmit="return confirm('¿Desea eliminar su foto de perfil y restaurar el avatar institucional?');">
+                            <button type="submit" class="btn-outline btn-sm btn-block">
+                                Quitar Foto Actual
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <div class="profile-field">

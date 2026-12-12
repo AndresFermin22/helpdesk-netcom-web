@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class ValidadorArchivosService {
 
     public static final long TAMANO_MAXIMO_BYTES = 5L * 1024L * 1024L; // 5,00 MB (5242880 bytes)
+    public static final long TAMANO_MAXIMO_FOTO_PERFIL_BYTES = 2L * 1024L * 1024L; // 2,00 MB (2097152 bytes)
 
     private static final byte[] MAGIC_PNG = new byte[] {
         (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
@@ -70,6 +71,55 @@ public class ValidadorArchivosService {
         if (!coincideFirmaBinaria(archivo, tipoEsperado)) {
             throw new IllegalArgumentException(
                     "El contenido real del archivo no coincide con su extensión (." + extension
+                            + "). Archivo rechazado por seguridad.");
+        }
+
+        return new ResultadoValidacionArchivo(nombreOriginal, extension, mimeCanonico, peso);
+    }
+
+    /**
+     * Valida una foto de perfil: únicamente imágenes reales .jpg, .jpeg o .png (sin PDF),
+     * tamaño máximo de 2,00 MB y verificación de firma binaria real (Magic Bytes).
+     */
+    public ResultadoValidacionArchivo validarFotoPerfil(MultipartFile archivo) {
+        if (archivo == null || archivo.isEmpty() || archivo.getSize() <= 0) {
+            throw new IllegalArgumentException("Debe seleccionar una imagen de perfil válida.");
+        }
+
+        long peso = archivo.getSize();
+        if (peso > TAMANO_MAXIMO_FOTO_PERFIL_BYTES) {
+            throw new IllegalArgumentException(
+                    "La foto de perfil supera el límite máximo permitido de 2,00 MB (peso actual: "
+                            + formatearTamano(peso) + ").");
+        }
+
+        String nombreOriginal = extraerNombreBaseSeguro(archivo.getOriginalFilename());
+        String nombreLower = nombreOriginal.toLowerCase(Locale.ROOT);
+
+        String extension;
+        String tipoEsperado;
+        String mimeCanonico;
+
+        if (nombreLower.endsWith(".jpg")) {
+            extension = "jpg";
+            tipoEsperado = "JPG";
+            mimeCanonico = "image/jpeg";
+        } else if (nombreLower.endsWith(".jpeg")) {
+            extension = "jpeg";
+            tipoEsperado = "JPG";
+            mimeCanonico = "image/jpeg";
+        } else if (nombreLower.endsWith(".png")) {
+            extension = "png";
+            tipoEsperado = "PNG";
+            mimeCanonico = "image/png";
+        } else {
+            throw new IllegalArgumentException(
+                    "Formato no permitido para foto de perfil. Solo se aceptan imágenes .jpg, .jpeg o .png.");
+        }
+
+        if (!coincideFirmaBinaria(archivo, tipoEsperado)) {
+            throw new IllegalArgumentException(
+                    "El archivo seleccionado no corresponde a una imagen real (." + extension
                             + "). Archivo rechazado por seguridad.");
         }
 

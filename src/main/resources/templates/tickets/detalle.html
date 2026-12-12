@@ -447,10 +447,10 @@
                         <form th:action="@{/tickets/{id}/categoria(id=${ticket.id})}" method="post" class="ti-mini-form">
                             <select class="form-control" name="nuevaCategoria" required>
                                 <option
-                                    th:each="catItem : ${categorias}"
-                                    th:value="${catItem}"
-                                    th:text="${catItem}"
-                                    th:selected="${ticket.categoria == catItem}">
+                                    th:each="catEntry : ${categorias}"
+                                    th:value="${catEntry.key}"
+                                    th:text="${catEntry.value}"
+                                    th:selected="${ticket.categoria == catEntry.key}">
                                     Categoría
                                 </option>
                             </select>

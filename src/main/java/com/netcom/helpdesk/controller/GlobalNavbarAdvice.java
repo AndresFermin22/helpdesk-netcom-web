@@ -2,6 +2,7 @@ package com.netcom.helpdesk.controller;
 
 import com.netcom.helpdesk.entity.RolUsuario;
 import com.netcom.helpdesk.security.UsuarioPrincipal;
+import com.netcom.helpdesk.service.FotoPerfilService;
 import com.netcom.helpdesk.service.NotificacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -18,31 +19,46 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class GlobalNavbarAdvice {
 
     private final NotificacionService notificacionService;
+    private final FotoPerfilService fotoPerfilService;
 
-    public GlobalNavbarAdvice(NotificacionService notificacionService) {
+    public GlobalNavbarAdvice(
+            NotificacionService notificacionService,
+            FotoPerfilService fotoPerfilService) {
         this.notificacionService = notificacionService;
+        this.fotoPerfilService = fotoPerfilService;
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public String manejarArchivoDemasiadoGrande(
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute(
-                "errorArchivo",
-                "El archivo adjunto supera el límite máximo permitido de 5,00 MB."
-        );
 
         String referer = request.getHeader("Referer");
         if (referer != null && !referer.isBlank()) {
             try {
                 String path = URI.create(referer).getPath();
+                if ("/perfil".equals(path)) {
+                    redirectAttributes.addFlashAttribute(
+                            "errorFoto",
+                            "La foto de perfil supera el límite máximo permitido de 2,00 MB."
+                    );
+                    return "redirect:/perfil";
+                }
                 if (path != null && path.matches("^/tickets/\\d+$")) {
+                    redirectAttributes.addFlashAttribute(
+                            "errorArchivo",
+                            "El archivo adjunto supera el límite máximo permitido de 5,00 MB."
+                    );
                     return "redirect:" + path;
                 }
             } catch (IllegalArgumentException ignored) {
                 // Usa redirección segura por defecto
             }
         }
+        redirectAttributes.addFlashAttribute(
+                "errorArchivo",
+                "El archivo adjunto supera el límite máximo permitido de 5,00 MB."
+        );
         return "redirect:/mis-tickets/nuevo";
     }
 
@@ -58,6 +74,8 @@ public class GlobalNavbarAdvice {
             model.addAttribute("navRolEtiqueta", principal.getRolEtiqueta());
             model.addAttribute("navRolCodigo", principal.getRol().name());
             model.addAttribute("navRutaInicio", principal.getRutaInicio());
+            model.addAttribute("navIniciales", FotoPerfilService.calcularIniciales(principal.getNombresApellidos()));
+            model.addAttribute("navTieneFotoPerfil", fotoPerfilService.tieneFotoPerfil(principal.getUsuarioRed()));
             boolean esPersonalTi = principal.getRol() == RolUsuario.ADMINISTRADOR_TI
                     || principal.getRol() == RolUsuario.INGENIERO_SOPORTE;
             model.addAttribute("navEsAdminTi", principal.getRol() == RolUsuario.ADMINISTRADOR_TI);
@@ -67,6 +85,8 @@ public class GlobalNavbarAdvice {
             model.addAttribute("notificacionesNoLeidas", notificacionService.contarNoLeidas(principal.getId()));
         } else {
             model.addAttribute("navAutenticado", false);
+            model.addAttribute("navTieneFotoPerfil", false);
+            model.addAttribute("navIniciales", "U");
             model.addAttribute("notificacionesNoLeidas", 0L);
         }
     }

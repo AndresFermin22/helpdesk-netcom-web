@@ -77,6 +77,9 @@ public class Usuario {
     )
     private EstadoUsuario estado = EstadoUsuario.ACTIVO;
 
+    @Column(name = "foto_perfil", length = 255)
+    private String fotoPerfil;
+
     @Column(name = "creado_en", nullable = false, updatable = false)
     private LocalDateTime creadoEn;
 
@@ -227,6 +230,14 @@ public class Usuario {
 
     public void setEstado(EstadoUsuario estado) {
         this.estado = estado;
+    }
+
+    public String getFotoPerfil() {
+        return fotoPerfil;
+    }
+
+    public void setFotoPerfil(String fotoPerfil) {
+        this.fotoPerfil = fotoPerfil;
     }
 
     public LocalDateTime getCreadoEn() {

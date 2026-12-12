@@ -483,8 +483,13 @@ public class UsuarioService {
             asignadosResueltos = ticketRepository.countByTecnicoAsignadoIdAndEstadoIn(uid, ESTADOS_RESUELTOS);
         }
 
+        boolean tieneFoto = usuario.getFotoPerfil() != null && !usuario.getFotoPerfil().isBlank();
+        String iniciales = FotoPerfilService.calcularIniciales(usuario.getNombresApellidos());
+
         return new PerfilUsuarioDto(
                 usuario.getNombresApellidos(),
+                iniciales,
+                tieneFoto,
                 usuario.getCedula(),
                 usuario.getUsuarioRed(),
                 usuario.getCorreoInstitucional(),

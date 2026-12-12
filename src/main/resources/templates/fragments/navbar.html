@@ -30,9 +30,20 @@
                         </span>
                     </a>
 
-                    <div class="netcom-navbar__identity">
-                        <span class="netcom-navbar__name" th:text="${navNombreUsuario}">Usuario</span>
-                        <span class="netcom-navbar__role" th:text="${navRolEtiqueta}">Rol</span>
+                    <div class="netcom-navbar__user-pill">
+                        <a class="netcom-navbar__avatar" th:href="@{/perfil}" aria-label="Foto de perfil">
+                            <img th:if="${navTieneFotoPerfil}"
+                                 class="netcom-navbar__avatar-img"
+                                 th:src="@{/perfil/foto/actual}"
+                                 alt="Foto de perfil">
+                            <span th:unless="${navTieneFotoPerfil}"
+                                  class="netcom-navbar__avatar-initials"
+                                  th:text="${navIniciales}">U</span>
+                        </a>
+                        <div class="netcom-navbar__identity">
+                            <span class="netcom-navbar__name" th:text="${navNombreUsuario}">Usuario</span>
+                            <span class="netcom-navbar__role" th:text="${navRolEtiqueta}">Rol</span>
+                        </div>
                     </div>
 
                     <a class="btn-nav-profile" th:href="@{/perfil}">Mi Perfil</a>

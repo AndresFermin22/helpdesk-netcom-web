@@ -54,7 +54,7 @@ public class TicketDetalleController {
             model.addAttribute("expediente", expediente);
             model.addAttribute("ticket", expediente.ticket());
             model.addAttribute("prioridades", PrioridadTicket.values());
-            model.addAttribute("categorias", TicketService.CATEGORIAS_OFICIALES);
+            model.addAttribute("categorias", TicketService.CATEGORIAS_CON_DESCRIPCION);
             model.addAttribute("formateadorTamano", validadorArchivosService);
             if (expediente.esPersonalTi()) {
                 model.addAttribute("equiposDisponibles", inventarioService.listarTodosParaSelector());

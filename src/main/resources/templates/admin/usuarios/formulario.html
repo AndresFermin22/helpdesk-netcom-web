@@ -45,7 +45,7 @@
                             type="text"
                             id="nombresApellidos"
                             th:field="*{nombresApellidos}"
-                            placeholder="Ej. Fermín López"
+                            placeholder="Ingrese los nombres y apellidos completos"
                             required>
                         <span class="field-error" th:if="${#fields.hasErrors('nombresApellidos')}" th:errors="*{nombresApellidos}"></span>
                     </div>
@@ -58,7 +58,7 @@
                             type="text"
                             id="cedula"
                             th:field="*{cedula}"
-                            placeholder="Ej. 1098765432"
+                            placeholder="Ingrese el número de cédula"
                             required>
                         <span class="field-error" th:if="${#fields.hasErrors('cedula')}" th:errors="*{cedula}"></span>
                     </div>
@@ -72,7 +72,7 @@
                             type="text"
                             id="usuarioRed"
                             th:field="*{usuarioRed}"
-                            placeholder="Ej. f.lopez"
+                            placeholder="Ingrese el usuario de red"
                             required>
                         <span class="field-error" th:if="${#fields.hasErrors('usuarioRed')}" th:errors="*{usuarioRed}"></span>
                     </div>
@@ -85,7 +85,7 @@
                             type="email"
                             id="correoInstitucional"
                             th:field="*{correoInstitucional}"
-                            placeholder="Ej. f.lopez@clinicagiron.gov.co"
+                            placeholder="Ingrese el correo institucional"
                             required>
                         <span class="field-error" th:if="${#fields.hasErrors('correoInstitucional')}" th:errors="*{correoInstitucional}"></span>
                     </div>
@@ -134,7 +134,7 @@
                             type="text"
                             id="cargo"
                             th:field="*{cargo}"
-                            placeholder="Ej. Médico General, Auxiliar de Enfermería"
+                            placeholder="Ingrese el cargo institucional"
                             required>
                         <span class="field-error" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></span>
                     </div>
@@ -147,7 +147,7 @@
                             type="text"
                             id="jefeInmediato"
                             th:field="*{jefeInmediato}"
-                            placeholder="Ej. Coordinador de Urgencias">
+                            placeholder="Ingrese el nombre del jefe inmediato (opcional)">
                         <span class="field-error" th:if="${#fields.hasErrors('jefeInmediato')}" th:errors="*{jefeInmediato}"></span>
                     </div>
 
@@ -183,7 +183,7 @@
                                 type="password"
                                 id="claveTemporal"
                                 th:field="*{claveTemporal}"
-                                placeholder="Mín. 8 chars, mayús., minús., número y símbolo"
+                                placeholder="Ingrese una contraseña temporal segura (mín. 8 caracteres)"
                                 required>
                             <button
                                 type="button"
