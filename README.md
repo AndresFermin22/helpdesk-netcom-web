@@ -3,6 +3,9 @@
 **Implementación institucional:** NETCOM Ingeniería S.A.S. — Clínica Girón  
 **Cobertura operativa:** 3 sedes institucionales (**Clínica Girón**, **PAS Nuevo Girón** y **PAS Malpaso**) y **44 áreas clínicas y administrativas**.
 
+> **¿Vas a instalar o evaluar el proyecto por primera vez?**  
+> Sigue el **[Instructivo Completo de Instalación y Uso (en 5 minutos)](INSTRUCTIVO_INSTALACION_Y_USO.md)** con script SQL en 1 clic, lanzadores de doble clic (`.bat`), credenciales iniciales y recorrido guiado por rol.
+
 ---
 
 ## 1. Descripción del Producto
@@ -93,58 +96,19 @@ c:\Proyecto_Final\
 
 ---
 
-## 5. Guía de Instalación y Puesta en Marcha
+## 5. Guía Rápida de Instalación y Puesta en Marcha
 
-### Requisitos previos
-- **Java JDK 21** (64 bits) configurado en `JAVA_HOME` y `PATH`.
-- **MySQL Server 8.x** y **MySQL Workbench** (o cliente CLI `mysql`).
-- Windows 10 Pro / Windows 11 Pro (64 bits) para ejecutar el Agente Local de Inventario.
+> Para la guía detallada paso a paso orientada a evaluadores, consulta **[INSTRUCTIVO_INSTALACION_Y_USO.md](INSTRUCTIVO_INSTALACION_Y_USO.md)**.
 
-### Paso 1: Crear base de datos y usuario MySQL `netcom_app`
-Ejecuta en MySQL Workbench con un usuario administrativo (`root`):
-
-```sql
-CREATE DATABASE IF NOT EXISTS helpdesk_netcom
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_0900_ai_ci;
-
-CREATE USER IF NOT EXISTS 'netcom_app'@'localhost'
-  IDENTIFIED BY 'TU_CLAVE_SEGURA_AQUI';
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON helpdesk_netcom.* TO 'netcom_app'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-> **Recomendación para producción (`RNF-38`):** revocar `UPDATE` y `DELETE` específicamente sobre `helpdesk_netcom.bitacora_auditoria` al desplegar en servidor productivo.
-
-### Paso 2: Ejecutar los scripts SQL en orden
-Ejecuta los scripts en **MySQL Workbench** sobre `helpdesk_netcom`:
-
-1. **[docs/sql/01_esquema_helpdesk_netcom.sql](docs/sql/01_esquema_helpdesk_netcom.sql)** — Crea las 12 tablas InnoDB, llaves foráneas, índices, `CHECK`, las 3 sedes oficiales y los 4 parámetros SLA base.
-2. **[docs/sql/02_datos_areas.sql](docs/sql/02_datos_areas.sql)** — Inserta las 44 áreas clínicas y administrativas (34 en Clínica Girón, 3 en PAS Malpaso, 7 en PAS Nuevo Girón).
-3. **[docs/sql/03_migracion_fecha_primera_respuesta.sql](docs/sql/03_migracion_fecha_primera_respuesta.sql)** — *(Solo si la base de datos fue creada antes de esta versión)* agrega `fecha_primera_respuesta` en `tickets`. Si acabas de ejecutar el script `01` actualizado, la columna ya está incluida.
-
-### Paso 3: Configurar credenciales locales (`application-local.properties`)
-Crea el archivo `src/main/resources/application-local.properties` (ignorado por Git en `.gitignore`) con tus credenciales locales:
-
-```properties
-spring.datasource.username=netcom_app
-spring.datasource.password=TU_CLAVE_SEGURA_AQUI
-```
-
-### Paso 4: Compilar y arrancar el Portal Web (`helpdesk-web`)
-Desde la raíz `c:\Proyecto_Final` en PowerShell:
-
-```powershell
-.\mvnw.cmd clean test-compile
-.\mvnw.cmd spring-boot:run
-```
-
-- **Acceso local:** `http://localhost:8080/login`
-- **Acceso móvil en red local/intranet:** `http://<IP_DEL_SERVIDOR>:8080/login` (habilitado por `server.address=0.0.0.0` en `application.properties`; asegúrate de permitir el puerto TCP `8080` en el Firewall de Windows en red privada).
+### Opción rápida "Cero Fricción" (recomendada — 5 minutos)
+1. **Base de datos en 1 clic:** abre **[docs/sql/00_instalacion_completa_valforyen.sql](docs/sql/00_instalacion_completa_valforyen.sql)** en MySQL Workbench (como `root`) y ejecuta el script completo. Crea `helpdesk_netcom`, el usuario `netcom_app` (`NetcomEval2026*`), las 12 tablas completas (con `fecha_primera_respuesta`, `foto_perfil` y `fk_tickets_parametros_sla`), las 3 sedes, 4 parámetros SLA y las 44 áreas.
+2. **Conexión local:** copia `src/main/resources/application-local.properties.example` como `src/main/resources/application-local.properties` (ignorado en `.gitignore`).
+3. **Arrancar Portal Web:** haz doble clic en **`01_iniciar_portal_web.bat`** (o ejecuta `.\mvnw.cmd spring-boot:run`) y abre `http://localhost:8080/login`.
+4. **Arrancar Agente Local (Swing):** haz doble clic en **`02_iniciar_agente_inventario.bat`** (o ejecuta `java -jar agente-inventario\target\agente-inventario-1.0.0.jar`).
+5. **Automatización Mensual Windows (`--auto`):** copia `agente-inventario/agente.properties.example` como `agente-inventario/agente.properties` y ejecuta `agente-inventario/instalador/instalar_agente_mensual.bat` para registrar la tarea mensual `Valforyen_Auditoria_Hardware_Mensual` en Windows Task Scheduler.
 
 #### Cuentas semilla iniciales (`DataInitializer.java`)
-Si la tabla `usuarios` está vacía al arrancar por primera vez, el sistema crea 3 cuentas de demostración:
+Si la tabla `usuarios` está vacía al arrancar por primera vez, el sistema crea 3 cuentas listas para evaluación:
 
 | Usuario Red | Rol | Contraseña inicial |
 |---|---|---|
@@ -154,26 +118,28 @@ Si la tabla `usuarios` está vacía al arrancar por primera vez, el sistema crea
 
 > Cambia estas contraseñas inmediatamente antes de operar en ambiente productivo.
 
-### Paso 5: Compilar y ejecutar el Agente Local de Inventario (`agente-inventario`)
-Desde la raíz `c:\Proyecto_Final` en PowerShell:
+### Comandos manuales de compilación y empaquetado (PowerShell)
 
 ```powershell
-.\mvnw.cmd -f agente-inventario\pom.xml clean package
-java -jar agente-inventario\target\agente-inventario-1.0.0.jar
-```
+# Empaquetar el Portal Web (.jar ejecutable en target/)
+.\mvnw.cmd clean package -DskipTests
 
-En la ventana Swing del agente:
-1. Ingresa la URL del portal (ej. `http://localhost:8080` o `http://<IP_SERVIDOR>:8080`), un usuario con rol **Administrador TI** o **Ingeniero de Soporte** y su contraseña.
-2. Pulsa **Conectar y Cargar Sedes**, selecciona la sede y el área donde se encuentra físicamente el computador.
-3. Pulsa **Iniciar Auditoría y Sincronizar** para recolectar el hardware real y actualizar el directorio web en `/ti/inventario`.
+# Empaquetar el Agente Local de Inventario (.jar ejecutable en agente-inventario/target/)
+.\mvnw.cmd -f agente-inventario\pom.xml clean package
+
+# Probar el Agente en modo automático silencioso (--auto)
+java -jar agente-inventario\target\agente-inventario-1.0.0.jar --auto --config=agente-inventario\agente.properties
+```
 
 ---
 
 ## 6. Documentación Complementaria
 
+- **[Instructivo Completo de Instalación y Uso](INSTRUCTIVO_INSTALACION_Y_USO.md)**
 - [Manual Técnico y de Arquitectura](docs/01_manual_tecnico.md)
 - [Diccionario de Datos (12 tablas MySQL 8)](docs/02_diccionario_datos.md)
 - [Manual de Usuario por Rol](docs/03_manual_usuario.md)
 - [Plan y Matriz de Casos de Prueba](docs/04_plan_pruebas.md)
-- [Matriz de Trazabilidad (57 RF y 48 RNF)](docs/matriz_trazabilidad.md)
+- [Matriz de Trazabilidad y Certificación Final (57 RF y 48 RNF)](docs/matriz_trazabilidad.md)
 - [Especificación Oficial de Requisitos](docs/requisitos.md)
+- [Guía del Agente Local de Inventario (Manual y Automático)](agente-inventario/README.md)

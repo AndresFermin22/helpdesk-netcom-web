@@ -37,3 +37,7 @@ src/main/resources/application-local.properties
 
 # Evidencias adjuntas subidas en entorno local (no versionar)
 uploads/
+
+# Configuración privada y logs locales del Agente de Inventario (no versionar)
+agente-inventario/agente.properties
+*.log

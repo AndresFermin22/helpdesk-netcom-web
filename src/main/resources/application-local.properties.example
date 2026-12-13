@@ -1,0 +1,14 @@
+# ==============================================================================
+# Plantilla de credenciales locales MySQL — Plataforma Valforyen
+#
+# INSTRUCCION:
+#   1. Copia o renombra este archivo en esta misma carpeta como:
+#        application-local.properties
+#   2. Si ejecutaste docs/sql/00_instalacion_completa_valforyen.sql sin cambios,
+#      los valores por defecto de abajo ya coinciden exactamente.
+#   3. El archivo application-local.properties esta excluido en .gitignore para
+#      proteger tus credenciales locales.
+# ==============================================================================
+
+spring.datasource.username=netcom_app
+spring.datasource.password=NetcomEval2026*
