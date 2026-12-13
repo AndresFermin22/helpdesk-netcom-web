@@ -187,7 +187,7 @@ public class TicketSolicitanteController {
 
     private void poblarModeloFormulario(Usuario solicitante, Model model) {
         model.addAttribute("solicitante", solicitante);
-        model.addAttribute("categorias", TicketService.CATEGORIAS_OFICIALES);
+        model.addAttribute("categorias", TicketService.CATEGORIAS_CON_DESCRIPCION);
         model.addAttribute("prioridades", PrioridadTicket.values());
     }
 }

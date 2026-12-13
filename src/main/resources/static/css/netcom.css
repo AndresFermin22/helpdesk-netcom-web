@@ -96,31 +96,33 @@ a:focus-visible {
 }
 
 .netcom-navbar__logo-box {
-    background: rgba(255, 255, 255, 0.96);
-    padding: 4px 10px;
-    border-radius: 8px;
-    height: 42px;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    height: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     text-decoration: none;
 }
 
 .netcom-navbar__logo-box:hover,
 .netcom-navbar__logo-box:focus-visible {
-    background: #FFFFFF;
+    background: transparent;
     text-decoration: none;
-    outline: 2px solid rgba(255, 255, 255, 0.55);
-    outline-offset: 2px;
+    outline: 2px solid rgba(255, 255, 255, 0.45);
+    outline-offset: 4px;
+    border-radius: 4px;
 }
 
 .netcom-navbar__logo {
-    height: 32px;
+    height: 36px;
     width: auto;
     object-fit: contain;
     display: block;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.35)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
 }
 
 /*
@@ -255,9 +257,10 @@ a:focus-visible {
 }
 
 .login-card__logo-wrap {
-    background-color: #FFFFFF;
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -270,6 +273,7 @@ a:focus-visible {
     width: 100%;
     height: auto;
     display: block;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.35)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
 }
 
 .login-card__brand-title {
@@ -1348,18 +1352,53 @@ a:focus-visible {
 }
 
 .profile-avatar {
-    width: 82px;
-    height: 82px;
+    width: 96px;
+    height: 96px;
     margin: 0 auto 0.9rem;
     border-radius: 50%;
-    background-color: #E0F2FE;
-    border: 2px solid var(--netcom-cyan);
-    color: var(--netcom-indigo);
+    background-color: var(--netcom-indigo);
+    border: 3px solid var(--netcom-cyan);
+    color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.85rem;
+    font-size: 2rem;
     font-weight: 800;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(43, 57, 144, 0.18);
+}
+
+.profile-avatar--photo {
+    background-color: #E2E8F0;
+}
+
+.profile-avatar__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-photo-controls {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--netcom-border);
+    text-align: left;
+}
+
+.profile-photo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.profile-photo-remove-form {
+    margin-top: 0.45rem;
+}
+
+.form-control--sm {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8rem;
 }
 
 .profile-card__header {
@@ -2935,12 +2974,12 @@ img {
     }
 
     .netcom-navbar__logo-box {
-        height: 38px;
-        padding: 3px 8px;
+        height: auto;
+        padding: 0;
     }
 
     .netcom-navbar__logo {
-        height: 28px;
+        height: 30px;
     }
 
     .netcom-navbar__title {
@@ -3028,5 +3067,66 @@ img {
 
     .netcom-footer__inner {
         padding: 0.85rem 0.75rem;
+    }
+}
+
+
+/* Mini avatar circular en cabecera y utilidades de login */
+.form-options-row--end {
+    justify-content: flex-end;
+}
+
+.netcom-navbar__user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.netcom-navbar__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--netcom-cyan);
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.netcom-navbar__avatar:hover,
+.netcom-navbar__avatar:focus-visible {
+    border-color: #FFFFFF;
+    text-decoration: none;
+    outline: none;
+}
+
+.netcom-navbar__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.netcom-navbar__avatar-initials {
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+@media (max-width: 480px) {
+    .netcom-navbar__user-pill {
+        width: 100%;
+        order: -1;
+    }
+
+    .netcom-navbar__user-pill .netcom-navbar__identity {
+        width: auto;
+        flex: 1 1 auto;
+        order: 0;
     }
 }

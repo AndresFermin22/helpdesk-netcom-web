@@ -2,7 +2,7 @@
 
 **Producto:** Plataforma Valforyen — Mesa de Ayuda e Inventario TI (NETCOM Ingeniería S.A.S. / Clínica Girón)  
 **Motor:** MySQL 8 · **Engine:** `InnoDB` · **Charset / Collation:** `utf8mb4` / `utf8mb4_0900_ai_ci`  
-**Scripts fuente:** [01_esquema_helpdesk_netcom.sql](sql/01_esquema_helpdesk_netcom.sql), [02_datos_areas.sql](sql/02_datos_areas.sql), [03_migracion_fecha_primera_respuesta.sql](sql/03_migracion_fecha_primera_respuesta.sql)  
+**Scripts fuente:** [00_instalacion_completa_valforyen.sql](sql/00_instalacion_completa_valforyen.sql) *(instalación consolidada en 1 clic)* y respaldos históricos [01_esquema_helpdesk_netcom.sql](sql/01_esquema_helpdesk_netcom.sql), [02_datos_areas.sql](sql/02_datos_areas.sql), [03_migracion_fecha_primera_respuesta.sql](sql/03_migracion_fecha_primera_respuesta.sql), [05_migracion_foto_perfil.sql](sql/05_migracion_foto_perfil.sql).  
 **Validación ORM:** `spring.jpa.hibernate.ddl-auto=validate` (coincidencia estricta 1:1 con las 12 entidades JPA).
 
 ---
@@ -76,6 +76,7 @@ Directorio institucional de colaboradores con credenciales cifradas (BCrypt), ro
 | `intentos_fallidos` | `INT` | NO | `0` | — | Contador consecutivo de accesos fallidos (`RF-04`). |
 | `bloqueado_hasta` | `DATETIME` | SÍ | `NULL` | — | Fecha/hora fin del bloqueo temporal de 15 min. |
 | `estado` | `ENUM('ACTIVO','INACTIVO')` | NO | `'ACTIVO'` | — | Estado de acceso (baja lógica `INACTIVO`). |
+| `foto_perfil` | `VARCHAR(255)` | SÍ | `NULL` | — | Nombre UUID del archivo de foto de perfil almacenado en `uploads/perfiles/` (migración `05`). |
 | `creado_en` | `DATETIME` | NO | `CURRENT_TIMESTAMP` | — | Fecha y hora de creación de cuenta. |
 | `actualizado_en` | `DATETIME` | NO | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | — | Última actualización de la cuenta. |
 
@@ -155,7 +156,7 @@ Núcleo transaccional de incidencias de mesa de ayuda, prioridades, SLA, soluci�
 | `equipo_id` | `BIGINT` | SÍ | `NULL` | `FK → equipos(id)` (`fk_tickets_equipo`) | Computador del inventario vinculado al incidente (`RF-33`). |
 | `categoria` | `VARCHAR(80)` | NO | — | — | Categoría técnica del fallo (ajustable con motivo por TI). |
 | `prioridad_sugerida` | `ENUM('BAJA','MEDIA','ALTA','CRITICA')` | NO | — | — | Prioridad inicial seleccionada por el solicitante (`RF-20`). |
-| `prioridad_aprobada` | `ENUM('BAJA','MEDIA','ALTA','CRITICA')` | NO | — | — | Prioridad vigente validada por TI que rige el SLA (`RF-32`). |
+| `prioridad_aprobada` | `ENUM('BAJA','MEDIA','ALTA','CRITICA')` | NO | — | `FK → parametros_sla(prioridad)` (`fk_tickets_parametros_sla`) | Prioridad vigente validada por TI que rige el SLA (`RF-32`). |
 | `motivo_cambio_prioridad` | `VARCHAR(300)` | SÍ | `NULL` | — | Justificación del último ajuste de prioridad. |
 | `asunto` | `VARCHAR(180)` | NO | — | — | Título breve del incidente. |
 | `descripcion` | `TEXT` | NO | — | — | Detalle completo del fallo reportado. |

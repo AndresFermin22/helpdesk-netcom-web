@@ -1,0 +1,20 @@
+# ==============================================================================
+# Configuración del Agente Automático Mensual — Plataforma Valforyen
+# Copia este archivo como "agente.properties" junto al JAR del agente
+# (o en C:\Program Files\ValforyenAgente\agente.properties) y completa los datos.
+# NO subas "agente.properties" con credenciales reales al repositorio Git.
+# ==============================================================================
+
+# URL base del portal web Valforyen (sin barra final)
+urlServidor=http://localhost:8080
+
+# Credenciales de cuenta TI autorizada (ADMINISTRADOR_TI o INGENIERO_SOPORTE)
+usuarioTi=ingeniero
+claveTi=CAMBIAR_POR_CLAVE_TI
+
+# ID de la sede institucional donde opera este computador:
+# 1 = Clínica Girón | 2 = PAS Nuevo Girón | 3 = PAS Malpaso
+sedeId=1
+
+# ID del área/consultorio (opcional; dejar vacío si no se asigna área específica)
+areaId=1

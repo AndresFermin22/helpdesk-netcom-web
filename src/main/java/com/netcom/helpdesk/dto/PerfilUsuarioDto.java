@@ -5,6 +5,8 @@ import com.netcom.helpdesk.entity.RolUsuario;
 
 public record PerfilUsuarioDto(
         String nombresApellidos,
+        String iniciales,
+        boolean tieneFotoPerfil,
         String cedula,
         String usuarioRed,
         String correoInstitucional,
